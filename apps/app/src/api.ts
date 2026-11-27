@@ -18,6 +18,16 @@ export type SolveResponse = {
   reason?: string;
 };
 
+export type Problem = {
+  id: string;
+  topic: string;
+  statement: string;
+  source: { kind: string; pointer: string; license: string };
+  concepts: string[];
+  requires: string[];
+  next: string[];
+};
+
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://127.0.0.1:8787";
 
 export async function solve(problem: string, mode: Mode): Promise<SolveResponse> {
@@ -31,4 +41,12 @@ export async function solve(problem: string, mode: Mode): Promise<SolveResponse>
     throw new Error(`Engine returned ${response.status}`);
   }
   return (await response.json()) as SolveResponse;
+}
+
+export async function listProblems(): Promise<Problem[]> {
+  const response = await fetch(`${API_URL}/problems`);
+  if (!response.ok) {
+    throw new Error(`Corpus returned ${response.status}`);
+  }
+  return ((await response.json()) as { items: Problem[] }).items;
 }
