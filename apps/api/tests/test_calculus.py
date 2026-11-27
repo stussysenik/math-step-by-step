@@ -16,6 +16,12 @@ def test_integrate_is_verified():
     assert result["step_count"] == 2
 
 
+def test_caret_is_read_as_a_power():
+    result = compute("x^2 + 1", "diff", "x", "clearest")
+    assert result["badge"] == "verified"
+    assert result["answer"] == "2*x"
+
+
 def test_unknown_kind_is_a_full_refusal():
     result = compute("x**2", "limit")
     assert result["badge"] == "refused"

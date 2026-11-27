@@ -38,6 +38,12 @@ def test_fastest_has_no_more_steps_than_clearest():
     assert fastest["step_count"] <= clearest["step_count"]
 
 
+def test_caret_is_read_as_a_power_not_xor():
+    result = solve("x^2 - 5*x + 6 = 0", "clearest")
+    assert result["badge"] == "verified"
+    assert result["answer"] == "2, 3"
+
+
 def test_unknown_mode_is_a_refusal_not_a_silent_fallback():
     result = solve("3*x + 5 = 11", "short")
     assert result["badge"] == "refused"

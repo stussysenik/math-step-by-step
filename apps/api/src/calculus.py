@@ -40,8 +40,7 @@ def compute(expression: str, kind: str = "diff", variable: str = "x", mode: str 
     if variable not in ("x", "y", "t"):
         return _refused(text, kind, mode, "unsupported variable")
     try:
-        validate_expression(text)
-        expr = _sympify_side(text)
+        expr = _sympify_side(validate_expression(text))
     except Refusal as exc:
         return _refused(text, kind, mode, str(exc))
     except (sp.SympifyError, TypeError, ValueError):

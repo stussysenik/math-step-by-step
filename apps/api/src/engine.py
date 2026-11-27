@@ -36,10 +36,16 @@ _ALLOWED_NODES = (
 )
 
 
+def _normalize(src: str) -> str:
+    """Students type `^` for a power; Python reads it as XOR."""
+    return src.strip().replace("^", "**")
+
+
 def validate_expression(src: str) -> str:
     """Reject anything outside the arithmetic whitelist before sympify sees it."""
+    src = _normalize(src)
     try:
-        tree = ast.parse(src.strip(), mode="eval")
+        tree = ast.parse(src, mode="eval")
     except (SyntaxError, ValueError) as exc:
         raise Refusal("unparseable expression") from exc
 
@@ -61,7 +67,7 @@ def validate_expression(src: str) -> str:
                 raise Refusal("unsafe expression")
         if isinstance(node, ast.Name) and node.id not in _ALLOWED_NAMES:
             raise Refusal("unsafe expression")
-    return src.strip()
+    return src
 
 
 def _sympify_side(side: str) -> sp.Expr:
@@ -94,9 +100,7 @@ def solve(problem: str, mode: str = "clearest") -> dict:
         sides = text.split("=")
         if len(sides) != 2:
             return _refused(text, mode, "no equation to solve")
-        lhs_src, rhs_src = sides
-        validate_expression(lhs_src)
-        validate_expression(rhs_src)
+        lhs_src, rhs_src = validate_expression(sides[0]), validate_expression(sides[1])
         lhs, rhs = _sympify_side(lhs_src), _sympify_side(rhs_src)
     except Refusal as exc:
         return _refused(text, mode, str(exc))
