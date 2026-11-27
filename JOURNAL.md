@@ -138,3 +138,9 @@ Append-only. One dated entry per decision. Supersession is a new entry, never an
 - Evidence: CDP `Page.captureScreenshot` and DOM read show title `Expo (agent-cli d525758b) - React Native DevTools`, banner `React Native: 0.86.2`, console `Debugger integration: iOS Bridgeless (RCTHost)`, no disconnect dialog; capture at `docs/screenshots/rn-devtools-connected.png`
 - Evidence: web DevTools restored in a separate Chrome profile — CDP lists both `DevTools - localhost:8085/` and the `math-step-by-step` page; `http://localhost:8085/` returns 200
 - Home: `docs/devtools-setup.md` owns the commands, host rules and troubleshooting; README and `DOCS.md` point to it
+
+## 2026-11-27 — Pushed DevTools docs
+- Owner ask: push everything to the remote
+- Decision: committed `docs(devtools): document devtools setup` on `main`; pushed to `origin/main` and re-read the tip with `git ls-remote`
+- Defect the pre-push hook caught: `npm test` failed because `apps/api/.venv` held only runtime deps — `pytest` was missing
+- Fix: `cd apps/api && uv sync --extra dev`; `pnpm verify` green — 68 tests, strict TypeScript clean; push passed on retry
