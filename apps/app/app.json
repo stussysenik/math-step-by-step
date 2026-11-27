@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "math-step-by-step",
+    "slug": "app",
+    "scheme": "mathstepbystep",
+    "plugins": ["expo-router"],
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
