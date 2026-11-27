@@ -29,3 +29,4 @@ the owner's words.
 - [x] 2026-11-27 — Caret powers accepted as exponents in algebra and calculus
 - [x] 2026-11-27 — Learning event store, session packet, browser proof of Study/Drill/Progress
 - [x] 2026-11-27 — Book shelf, PDF import, annotations folded from the log
+- [x] 2026-11-27 — First-order ODE adapter checked by substitution

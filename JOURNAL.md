@@ -88,3 +88,13 @@ Append-only. One dated entry per decision. Supersession is a new entry, never an
 - Rejected: a durable `annotations` table — derived state already has one home, the log
 - Evidence: `pnpm verify` green — 54 Python tests, strict TypeScript clean; reader script parses (24,406 bytes)
 - Defects the gate caught: solve events lost the spot link in the fold, so a solved spot forgot its answer; an unknown book id on an empty shelf answered 503 instead of 404
+
+## 2026-11-27 — first order, checked by substitution
+- Owner ask: specialise the universal reader on college math, not just algebra
+- Decision: the ODE adapter isolates `y'` first, so `y' = f(x, y)` and `y' + p(x)y = q(x)` arrive as one grammar
+- Decision: `checkodesol` substitution is the badge; a solution that does not reduce to zero refuses the whole answer with a reason and zero steps
+- Decision: separable means every factor of `separatevars` touches one variable — the bare call called the linear `x - y` separable
+- Decision: `yp` joins the expression whitelist as the one internal token for the derivative; no second parser and no regex evaluator
+- Rejected: a `/ode` route — `/claim` already takes any domain, and a route per domain multiplies the seam
+- Defect the smoke run caught: `dsolve` read the bare symbol `y` on the right-hand side as a constant, so `y' = x*y` "verified" `C1 + x**2*y/2`; the slope now substitutes `y(x)` before solving and the test pins that no bare `y` survives the answer
+- Evidence: `pnpm verify` green — 54 Python tests; `y' = x*y` → `C1*exp(x**2/2)`, `y' + y = x` → `C1*exp(-x) + x - 1`, `dy/dx = 2*x` → `C1 + x**2`

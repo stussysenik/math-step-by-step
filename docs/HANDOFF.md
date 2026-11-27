@@ -102,6 +102,7 @@ mean bounded, local, deterministic work — not a paid LLM loop.
 apps/api/src/
   engine.py      algebra adapter, AST whitelist, /solve core
   calculus.py    diff / integrate, inverse-operation cross-check
+  ode.py         first-order ODEs: isolate y', classify, checkodesol substitution
   claims.py      universal {domain, payload, mode} router
   corpus.py      CC0 seed corpus
   sources.py     license research index
@@ -167,6 +168,8 @@ an unsynced local spot survives while a cleared browser gets its notes back.
 - `feat(learner): log study events` — event store, `/events` + `/learner` routes, reader modes,
   spots, notes, progress packet
 - `fix(engine): accept caret powers` — `^` reads as an exponent in algebra and calculus
+- `feat(reader): annotate any book` — shelf by id, PDF import, annotations folded from the log
+- `feat(engine): solve first order` — the ODE adapter in `ode.py`, routed by `claims.py`
 
 Nothing staged, nothing pushed, no PR.
 
@@ -226,9 +229,9 @@ Nothing staged, nothing pushed, no PR.
 1. ~~Browser-verify the newest reader work.~~ Done — see §5.
 2. ~~Commit the learning store with `DOCS.md` and `JOURNAL.md`.~~ Done —
    `feat(learner): log study events`.
-3. **Add more universal adapters behind `claims.py`:** ODE (separable and linear first-order,
-   verify by substitution — Kreyszig Ch.1), linear algebra, vector calculus, Fourier,
-   complex variables, units. This is what makes "any problem from Kreyszig" true.
+3. **Add more universal adapters behind `claims.py`:** ~~ODE~~ done (`ode.py`, separable and
+   linear first order, checked by substitution); next linear algebra, vector calculus,
+   Fourier, complex variables, units. This is what makes "any problem from Kreyszig" true.
 4. **Add tutor-mode chips and prompt copy/preview to the Expo app** (`apps/app/app/index.tsx`)
    and link the reader from the app. The app currently only has algebra, two mode chips,
    library, dependency path, and answer view.
@@ -246,7 +249,7 @@ Nothing staged, nothing pushed, no PR.
 Run from `~/Desktop/math-step-by-step`:
 
 ```sh
-pnpm verify          # 38 Python tests + strict tsc
+pnpm verify          # 54 Python tests + strict tsc
 pnpm dev             # all local surfaces
 pnpm dev:api         # FastAPI only
 pnpm dev:web         # Expo web only

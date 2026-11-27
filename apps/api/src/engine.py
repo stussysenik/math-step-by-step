@@ -23,7 +23,7 @@ _ALLOWED_CALLS = {
     "exp", "log", "Rational", "floor", "Sign", "Symbol", "Matrix", "And", "Or",
 }
 _ALLOWED_NAMES = _ALLOWED_CALLS | {
-    "x", "y", "z", "t", "n", "i", "k", "m", "a", "b", "c", "d",
+    "x", "y", "z", "t", "n", "i", "k", "m", "a", "b", "c", "d", "yp",
     "pi", "E", "I", "oo",
 }
 _ALLOWED_BINOPS = (ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Pow, ast.Mod)

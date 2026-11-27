@@ -9,8 +9,9 @@ from __future__ import annotations
 
 from calculus import compute
 from engine import solve
+from ode import compute as solve_ode
 
-DOMAINS = ("algebra", "calculus")
+DOMAINS = ("algebra", "calculus", "ode")
 
 
 def _refused(domain: str, reason: str) -> dict:
@@ -33,6 +34,12 @@ def check(domain: str, payload: dict, mode: str = "clearest") -> dict:
 
     if domain == "algebra":
         return {**solve(payload.get("problem", ""), mode), "domain": domain}
+
+    if domain == "ode":
+        return {
+            **solve_ode(payload.get("equation", ""), mode),
+            "domain": domain,
+        }
 
     return {
         **compute(
