@@ -4,12 +4,13 @@ Role: mutable board. `JOURNAL.md` owns why; `THESIS.md` owns direction; `docs/BR
 the owner's words.
 
 ## Active
-- Building the foundation: FastAPI verification core plus one Expo web/native screen
+- Foundation shipped: FastAPI verification core plus one Expo web/native screen
 - Plan: `docs/superpowers/plans/2026-11-27-foundation.md`
-- Current gate: Task 1 commit pending; Tasks 2–4 not started
+- Gate: `pnpm verify` green — 9 Python tests, strict TypeScript clean
+- Next: multi-modal input and the open-textbook corpus from `SCOPE.md`
 
 ## Tasks
-- [ ] 2026-11-27 — Foundation docs and git init — plan Task 1, commit pending
-- [ ] 2026-11-27 — Verification core with full answers and step count — plan Task 2
-- [ ] 2026-11-27 — Expo renderer vertical slice — plan Task 3
-- [ ] 2026-11-27 — Surface commands and verification gate — plan Task 4
+- [x] 2026-11-27 — Foundation docs and git init — commit `7d36b72`
+- [x] 2026-11-27 — Verification core with full answers and step count — commit `33c757b`
+- [x] 2026-11-27 — Expo renderer vertical slice — browser-verified in both modes
+- [x] 2026-11-27 — Surface commands and verification gate — `pnpm verify` green

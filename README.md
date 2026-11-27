@@ -26,4 +26,6 @@ docs/        brief, plans, journal, reference
 | `pnpm verify` | All gates before a verdict |
 | `pnpm device:release` | Local release build, no cloud credit |
 
-Ctrl+C releases every owned port. Commands are a contract; this table changes with them.
+API listens on 8787. Expo web is pinned to 8085 because 8081 is held by another local
+project. Ctrl+C releases every owned port. Commands are a contract; this table changes with
+them.

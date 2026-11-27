@@ -14,3 +14,12 @@ Append-only. One dated entry per decision. Supersession is a new entry, never an
 - Rejected: streaming partial prose (conflicts with full-answer rule)
 - Rejected: remote push or PR this turn (owner has not authorized publishing)
 - Source: `docs/BRIEF.md`, session `ses_de5b4bd1fffeUIk98GE7g336SS`, started in `~/Desktop`
+
+## 2026-11-27 — renderer slice
+- Decision: Expo Router route `apps/app/app/index.tsx` owns one input, two mode controls, one Solve action
+- Decision: full answer arrives in one fetch — no stream, no partial steps, no waiting between problems
+- Decision: every step carries `badge: verified` and a `check` string; refusal carries a reason and zero steps
+- Decision: React Native controlled `TextInput` and `Pressable` for v1; `@expo/ui` was consulted and deferred because its `TextInput` requires native `ObservableState` and this surface is web-first
+- Decision: Expo web pinned to 8085; 8081 is held by another local project
+- Evidence: browser snapshot showed verified/4 steps in `clearest`, verified/2 steps in `fastest`, refused/0 steps on unsafe input; no console errors
+- Captures live on branch `capture/foundation`, not on `main`

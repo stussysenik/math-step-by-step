@@ -1,0 +1,18 @@
+{
+  "name": "math-step-by-step",
+  "private": true,
+  "packageManager": "pnpm@10.33.2",
+  "scripts": {
+    "dev": "sh -c 'cd apps/api && PYTHONPATH=src uv run uvicorn app:app --host 127.0.0.1 --port 8787 --reload & API=$!; pnpm dev:web & WEB=$!; trap \"kill $API $WEB 2>/dev/null\" INT TERM; wait'",
+    "dev:api": "cd apps/api && PYTHONPATH=src uv run uvicorn app:app --host 127.0.0.1 --port 8787 --reload",
+    "dev:web": "pnpm --filter app exec expo start --web --port 8085",
+    "dev:app": "pnpm --filter app exec expo start",
+    "test": "cd apps/api && uv run pytest -q",
+    "typecheck": "pnpm --filter app exec tsc --noEmit",
+    "verify": "pnpm test && pnpm typecheck",
+    "device:release": "pnpm --filter app exec expo export --platform ios"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.2"
+  }
+}
