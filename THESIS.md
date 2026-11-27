@@ -15,6 +15,13 @@
 - No generic chat, no proof-based scope, no word problems — honest refusal is a feature
 - No device-side computation and no web-only throwaway
 
+## Universal engine
+The engine is domain-agnostic: claims in, checks out, proof badge out. Mathematics, layout,
+typography, and engineering domains are grammars and verifier adapters swapped behind one
+seam. The current algebra `/solve` path is the first adapter, not the engine's boundary. Adding
+a domain means adding a grammar and a checker, never rewriting the pipeline. Source:
+`math/openspec/changes/math-engine-core/proposal.md` on `stussysenik`.
+
 ## Math 2.0
 Terence Tao's Math 2.0 direction is the load-bearing reference: mathematics becomes formal,
 machine-checkable, and assembled with AI assistance rather than trusted on prose. In this

@@ -35,3 +35,10 @@ Append-only. One dated entry per decision. Supersession is a new entry, never an
 - Rejected: MITQ dataset — distributed under a data-use agreement, not shippable
 - Evidence: browser proof of quadratic and cubic selection, both modes, deep link, no console errors; `pnpm verify` green
 - Captures live on branch `capture/corpus-ui`, not on `main`
+
+## 2026-11-27 — universal engine constraint
+- Owner correction: this is a universal engine, not an algebra-only solver
+- Decision: core contract is domain-agnostic claim/check/badge; algebra `/solve` is the first adapter
+- Decision: adding ODE, Fourier, complex-variable, units or layout means a new grammar plus checker, not a pipeline rewrite
+- Rejected: treating the current SymPy equation path as the engine boundary
+- Home: `THESIS.md` owns the constraint; `SCOPE.md` owns the adapter order; this entry owns the history
