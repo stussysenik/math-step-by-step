@@ -17,7 +17,7 @@ from pathlib import Path
 DEFAULT_DB = Path(__file__).resolve().parents[1] / "data" / "learner.db"
 VERBS = {
     "page_view", "toc_jump", "search", "mode", "spot_create", "spot_delete",
-    "note_edit", "solve", "reveal", "copy_prompt", "copy_notes",
+    "note_edit", "solve", "reveal", "check", "copy_prompt", "copy_notes",
 }
 DWELL_CAP = 600  # seconds; a page left open overnight is not study time
 
@@ -173,6 +173,7 @@ def state(session: str) -> dict:
     pages: dict[int, dict] = {}
     solves = {"verified": 0, "refused": 0}
     reveals: dict[int, int] = {}
+    checks = {"total": 0, "correct": 0}
     notes = 0
     last_page = None
     last_section = None
@@ -206,6 +207,10 @@ def state(session: str) -> dict:
             reveals[page] = reveals.get(page, 0) + 1
         elif row["verb"] == "note_edit":
             notes += 1
+        elif row["verb"] == "check":
+            checks["total"] += 1
+            if _payload(row).get("correct"):
+                checks["correct"] += 1
 
     weak = []
     for page, entry in pages.items():
@@ -238,6 +243,7 @@ def state(session: str) -> dict:
         "reveals": sum(reveals.values()),
         "spots": len(_fold_spots(rows)),
         "notes": notes,
+        "checks": checks,
         "last_page": last_page,
         "last_section": last_section,
         "weak_pages": [
@@ -261,6 +267,11 @@ def context(session: str, limit: int = 5) -> dict:
         f"Solves: {snapshot['solves']['verified']} verified, {snapshot['solves']['refused']} refused"
         f" · reveals: {snapshot['reveals']} · spots: {snapshot['spots']}",
     ]
+    if snapshot["checks"]["total"]:
+        lines.append(
+            f"Own answers: {snapshot['checks']['correct']} correct of"
+            f" {snapshot['checks']['total']} checked"
+        )
     if snapshot["weak_pages"]:
         lines.append(
             "Weak: "

@@ -4,12 +4,14 @@ Role: mutable board. `JOURNAL.md` owns why; `THESIS.md` owns direction; `docs/BR
 the owner's words.
 
 ## Active
+- Practice sits beside the page: the section's verified problems, one click each
+- `POST /check` grades the reader's own answer by substitution, and the log counts it
 - Shelf: any forged book opens by id; a PDF imported in the reader becomes one
 - Annotations fold from the learning log; the browser cache is only a cache
 - Book reader, verified solver, tutor prompts, and learner log are one study surface
 - Local working copy: 1283 pages at 150 DPI, 223 TOC entries, 155 MB, outside the repo
 - Plan: `docs/design-reader.md`; state transfer: `docs/HANDOFF.md`
-- Gate: `pnpm verify` green — 55 Python tests, strict TypeScript clean
+- Gate: `pnpm verify` green — 68 Python tests, strict TypeScript clean
 - Next: linear-algebra adapter behind `claims.py`; then the license-gated corpus
 - Constraint: OCW terms are non-commercial; paid distribution needs separate permission
 - Constraint: Kreyszig is a solve input from owner screenshots, never corpus text
@@ -31,3 +33,4 @@ the owner's words.
 - [x] 2026-11-27 — Book shelf, PDF import, annotations folded from the log
 - [x] 2026-11-27 — First-order ODE adapter checked by substitution
 - [x] 2026-11-27 — Shelf titles fall back to folder names
+- [x] 2026-11-27 — Section practice list and deterministic answer grading

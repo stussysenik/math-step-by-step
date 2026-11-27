@@ -44,6 +44,7 @@ def test_book_meta_page_image_and_search(tmp_path, monkeypatch):
     page = client.get("/book/page/1")
     assert page.status_code == 200
     assert page.json()["section"] == "1.1 Section One"
+    assert page.json()["section_number"] == "1.1"
 
     image = client.get("/book/page/1.png")
     assert image.status_code == 200

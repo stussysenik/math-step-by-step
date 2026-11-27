@@ -138,6 +138,19 @@ def test_note_edit_reaches_the_packet_as_prose(monkeypatch, tmp_path):
     assert "note watch the sign" in text
 
 
+def test_own_answer_checks_are_counted(monkeypatch, tmp_path):
+    monkeypatch.setenv("LEARNER_DB", str(tmp_path / "learner.db"))
+    record(
+        SESSION,
+        [
+            {"verb": "check", "page": 28, "payload": {"correct": True}},
+            {"verb": "check", "page": 28, "payload": {"correct": False}},
+        ],
+    )
+    assert state(SESSION)["checks"] == {"total": 2, "correct": 1}
+    assert "Own answers: 1 correct of 2 checked" in context(SESSION)["text"]
+
+
 def test_short_session_is_rejected(monkeypatch, tmp_path):
     monkeypatch.setenv("LEARNER_DB", str(tmp_path / "learner.db"))
     assert client.post("/events", json={"session": "short", "events": []}).status_code == 422

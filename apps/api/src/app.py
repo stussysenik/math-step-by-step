@@ -17,8 +17,9 @@ from book import reader as book_reader
 from book import search as book_search
 from calculus import compute
 from claims import check
-from corpus import get_problem, load_problems
+from corpus import get_problem, load_problems, problems_for
 from engine import ENGINE_VERSION, solve
+from grade import check as grade_answer
 from learner import annotations as learner_annotations
 from learner import context as learner_context
 from learner import record as record_events
@@ -53,8 +54,8 @@ def solve_route(request: SolveRequest) -> dict:
 
 
 @app.get("/problems")
-def problems_route() -> dict:
-    return {"items": load_problems()}
+def problems_route(section: str | None = None) -> dict:
+    return {"items": problems_for(section) if section else load_problems()}
 
 
 @app.get("/problems/{problem_id}")
@@ -92,6 +93,17 @@ class ClaimRequest(BaseModel):
 def claim_route(request: ClaimRequest) -> dict:
     """One intake for any extracted claim, regardless of source format."""
     return check(request.domain, request.payload, request.mode)
+
+
+class CheckRequest(BaseModel):
+    problem: str = Field(min_length=1)
+    answer: str = Field(min_length=1)
+
+
+@app.post("/check")
+def check_route(request: CheckRequest) -> dict:
+    """Grade the student's answer by substitution, never by string match."""
+    return grade_answer(request.problem, request.answer)
 
 
 @app.get("/prompts")

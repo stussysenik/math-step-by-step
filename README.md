@@ -60,3 +60,8 @@ figures, and formulas stay exactly as printed. Search, page jump, zoom, the veri
 marginal annotations, and the tutor prompts sit in one surface. Notes are logged, so a
 cleared browser re-reads them from `/annotations/{session}`. Design record:
 `docs/design-reader.md`.
+
+Every page also offers the verified problems for its own section: the rail lists the CC0
+corpus items anchored to that section number, and one click solves any of them in place.
+`POST /check` grades the reader's own answer by substitution and explains the miss, so the
+loop is read → practise → get graded, not read → retype → hope.

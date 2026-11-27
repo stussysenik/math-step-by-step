@@ -7,6 +7,7 @@ book answers 503 with a reason, never a blank page.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from fastapi import HTTPException
@@ -16,6 +17,7 @@ import books
 
 _STATIC = Path(__file__).resolve().parents[1] / "static" / "reader.html"
 _CACHE: dict[str, dict] = {}
+_SECTION = re.compile(r"^(\d+\.\d+)")
 
 
 def book_dir(book_id: str | None = None) -> Path:
@@ -62,12 +64,15 @@ def page(number: int, book_id: str | None = None) -> dict:
         raise HTTPException(status_code=404, detail="page out of range")
     item = book["pages"][number - 1]
     section = section_for(book["toc"], number)
+    title = section["title"] if section else None
+    found = _SECTION.match(title or "")
     return {
         "book": book_id or books.default_id(),
         "page": number,
         "text": item["text"],
-        "section": section["title"] if section else None,
+        "section": title,
         "section_id": section["id"] if section else None,
+        "section_number": found.group(1) if found else None,
     }
 
 

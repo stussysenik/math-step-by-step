@@ -169,6 +169,22 @@ textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 30%, transp
 .spot-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .spot-title { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
 .spot-list { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 2px; }
+.problem-list { display: flex; flex-direction: column; gap: 2px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.problem-item {
+  display: grid; grid-template-columns: 16px 1fr; gap: 8px; align-items: baseline;
+  text-align: left; border: 0; background: none; padding: 6px; border-radius: 3px; min-width: 0;
+}
+.problem-item:hover { background: #efeae1; }
+.problem-item b { font-size: 10px; color: var(--accent); }
+.problem-item span { font: 11px/1.4 var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.check { display: flex; gap: 6px; align-items: center; border-top: 1px solid var(--line); padding-top: 10px; }
+.check input {
+  flex: 1; min-width: 0; height: 30px; padding: 0 8px; font: 12px var(--mono);
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper);
+}
+.check-status { font-size: 11px; }
+.check-status.ok { color: var(--ok); }
+.check-status.no { color: var(--warn); }
 .spot-item {
   display: flex; align-items: baseline; gap: 8px; text-align: left;
   border: 0; background: none; padding: 7px 6px; border-radius: 3px; min-width: 0;
@@ -293,6 +309,11 @@ textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 30%, transp
     </div>
 
     <section id="tab-study" class="panel">
+      <div class="rail-head" style="padding: 0 0 4px">
+        <span class="rail-title" id="section-problems-title">Practice</span>
+        <span class="count" id="section-problems-count"></span>
+      </div>
+      <div id="section-problems" class="problem-list"></div>
       <div class="spot-head">
         <span id="spot-title" class="spot-title">Free solve</span>
         <button id="spot-delete" class="ghost" hidden>Delete spot</button>
@@ -736,10 +757,49 @@ async function go(page) {
   try {
     const data = await json(q(`/book/page/${state.page}`));
     $("section-title").textContent = data.section || "—";
+    void showSectionProblems(data.section_number || null);
   } catch (error) {
     $("section-title").textContent = "—";
+    void showSectionProblems(null);
   }
   emit("page_view");
+}
+
+async function showSectionProblems(number) {
+  const box = $("section-problems");
+  box.innerHTML = "";
+  $("section-problems-title").textContent = number ? `Practice ${number}` : "Practice";
+  $("section-problems-count").textContent = "";
+  if (!number) {
+    box.innerHTML = '<p class="hint">No book section on this page.</p>';
+    return;
+  }
+  try {
+    const data = await json(`/problems?section=${encodeURIComponent(number)}`);
+    if (!data.items.length) {
+      box.innerHTML = '<p class="hint">No verified problems for this section yet.</p>';
+      return;
+    }
+    $("section-problems-count").textContent = `${data.items.length} solved`;
+    for (const [index, item] of data.items.entries()) {
+      const button = document.createElement("button");
+      button.className = "problem-item";
+      button.title = `${item.topic} — click to solve`;
+      button.innerHTML = `<b>${index + 1}</b><span>${escapeHtml(item.statement)}</span>`;
+      button.addEventListener("click", () => void runProblem(item));
+      box.appendChild(button);
+    }
+  } catch (error) {
+    box.innerHTML = `<p class="hint">${escapeHtml(error.message)}</p>`;
+  }
+}
+
+async function runProblem(item) {
+  $("problem").value = item.statement;
+  state.kind = item.domain === "ode" ? "ode" : item.domain === "calculus" ? "diff" : "equation";
+  syncChips();
+  renderSpotCard();
+  await solve();
 }
 
 async function search(query) {
@@ -871,11 +931,17 @@ function renderAnswer(result) {
       <span class="badge ${refused ? "no" : "ok"}">${escapeHtml(result.badge)}</span>
       <span class="count">${result.step_count} steps</span>
     </div>`;
+  const checkRow = `
+    <div class="check">
+      <input id="your-answer" placeholder="Your answer" aria-label="Your answer">
+      <button id="check-answer" class="ghost">Check</button>
+      <span id="check-status" class="check-status"></span>
+    </div>`;
   let body;
   if (refused) {
     body = `<div class="reason">${escapeHtml(result.reason || "Refused")}</div>`;
   } else if (gated) {
-    body = `<div class="reveal"><span class="hint">Answer hidden for drill. Work it first, then reveal.</span><button id="reveal" class="primary">Reveal answer</button></div>`;
+    body = `<div class="reveal"><span class="hint">Answer hidden for drill. Work it first, then reveal.</span><button id="reveal" class="primary">Reveal answer</button></div>` + checkRow;
   } else {
     const steps = (result.steps || []).map((step) => `
       <div class="step">
@@ -885,14 +951,41 @@ function renderAnswer(result) {
           <div class="step-check">${escapeHtml(step.check)}</div>
         </div>
       </div>`).join("");
-    body = `<div class="final">${escapeHtml(result.answer ?? "")}</div><div class="steps">${steps}</div>`;
+    body = `<div class="final">${escapeHtml(result.answer ?? "")}</div><div class="steps">${steps}</div>` + checkRow;
   }
   box.innerHTML = head + body;
+  $("check-answer")?.addEventListener("click", () => void checkAnswer());
+  $("your-answer")?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") { event.preventDefault(); void checkAnswer(); }
+  });
   $("reveal")?.addEventListener("click", () => {
     state.revealed = true;
     emit("reveal");
     renderAnswer(result);
   });
+}
+
+async function checkAnswer() {
+  const answer = $("your-answer")?.value.trim();
+  const problem = $("problem").value.trim();
+  if (!answer) { toast("Type your answer first"); return; }
+  if (!problem) { toast("No problem to check against"); return; }
+  try {
+    const data = await json("/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ problem, answer }),
+    });
+    const status = $("check-status");
+    status.textContent = data.correct ? "Correct" : (data.reason || "Not yet");
+    status.className = `check-status ${data.correct ? "ok" : "no"}`;
+    emit("check", {
+      object: answer.slice(0, 120),
+      payload: { correct: data.correct, problem: problem.slice(0, 120) },
+    });
+  } catch (error) {
+    toast(error.message);
+  }
 }
 
 function escapeHtml(value) {
@@ -963,6 +1056,9 @@ function renderStats(snapshot) {
     [snapshot.solves?.verified ?? 0, "verified"],
     [snapshot.reveals ?? 0, "reveals"],
   ];
+  if (snapshot.checks?.total) {
+    stats.push([snapshot.checks.correct, "your correct"], [snapshot.checks.total, "your tries"]);
+  }
   $("stats").innerHTML = stats
     .map(([value, label]) => `<div class="stat"><b>${value}</b><span>${label}</span></div>`)
     .join("");

@@ -70,8 +70,14 @@ def validate_expression(src: str) -> str:
     return src
 
 
+# Only names that are variables bind to Symbols. Binding `sin`, `exp` or `pi` here
+# shadowed SymPy's own functions and constants, so `exp(-x)` became a call on a
+# Symbol and `pi` stopped being a number.
+_VARIABLES = {"x", "y", "z", "t", "n", "i", "k", "m", "a", "b", "c", "d", "yp"}
+
+
 def _sympify_side(side: str) -> sp.Expr:
-    locals_ = {name: sp.Symbol(name) for name in _ALLOWED_NAMES if name.isidentifier()}
+    locals_ = {name: sp.Symbol(name) for name in _VARIABLES}
     return sp.sympify(side, locals=locals_)
 
 

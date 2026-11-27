@@ -1,9 +1,9 @@
 """Third adapter: first-order differential equations.
 
 Two textbook forms arrive as one equation — `y' = f(x, y)` and `y' + p(x)y = q(x)`.
-The adapter isolates `y'` first, so both land in the same slot. The badge comes
-from substituting the solution back into the equation, never from the solver's
-own claim; a solution that does not check out is refused whole.
+`form()` isolates `y'` once so the solver and the grader share one grammar. The
+badge comes from substituting the solution back into the equation, never from the
+solver's own claim; a solution that does not check out is refused whole.
 """
 
 from __future__ import annotations
@@ -47,6 +47,27 @@ def _normalize(text: str) -> str:
     return _DERIVATIVE.sub("yp", text)
 
 
+def form(equation: str) -> tuple[sp.Symbol, sp.Symbol, sp.Expr]:
+    """Parse one equation into `y' = slope`. Raises Refusal, never guesses."""
+    normalized = _normalize((equation or "").strip())
+    if "yp" not in normalized:
+        raise Refusal("no derivative; write y' = ...")
+    if normalized.count("=") != 1:
+        raise Refusal("no equation to solve")
+    left, right = normalized.split("=")
+    lhs = _sympify_side(validate_expression(left))
+    rhs = _sympify_side(validate_expression(right))
+
+    x, y, yp = sp.symbols("x y yp")
+    try:
+        slopes = sp.solve(sp.Eq(lhs, rhs), yp)
+    except (NotImplementedError, TypeError, ValueError) as exc:
+        raise Refusal("unsupported problem") from exc
+    if len(slopes) != 1:
+        raise Refusal("ambiguous derivative")
+    return x, y, sp.simplify(slopes[0])
+
+
 def compute(equation: str, mode: str = "clearest") -> dict:
     """Return one complete, substitution-checked answer to a first-order ODE."""
     text = (equation or "").strip()
@@ -55,29 +76,12 @@ def compute(equation: str, mode: str = "clearest") -> dict:
     if not text:
         return _refused(text, mode, "empty equation")
 
-    normalized = _normalize(text)
-    if "yp" not in normalized:
-        return _refused(text, mode, "no derivative; write y' = ...")
-    if normalized.count("=") != 1:
-        return _refused(text, mode, "no equation to solve")
-
-    left, right = normalized.split("=")
     try:
-        lhs = _sympify_side(validate_expression(left))
-        rhs = _sympify_side(validate_expression(right))
+        x, y, slope = form(text)
     except Refusal as exc:
         return _refused(text, mode, str(exc))
     except (sp.SympifyError, TypeError, ValueError):
         return _refused(text, mode, "unparseable equation")
-
-    x, y, yp = sp.symbols("x y yp")
-    try:
-        slopes = sp.solve(sp.Eq(lhs, rhs), yp)
-        if len(slopes) != 1:
-            return _refused(text, mode, "ambiguous derivative")
-        slope = sp.simplify(slopes[0])
-    except (NotImplementedError, TypeError, ValueError):
-        return _refused(text, mode, "unsupported problem")
 
     target = sp.Function("y")(x)
     # The right-hand side must carry y(x), not the bare symbol: a bare symbol is
@@ -85,6 +89,10 @@ def compute(equation: str, mode: str = "clearest") -> dict:
     ode = sp.Eq(target.diff(x), slope.subs(y, target))
     try:
         solution = sp.dsolve(ode, target)
+        if isinstance(solution, list):
+            if len(solution) != 1:
+                return _refused(text, mode, "multiple solution branches")
+            solution = solution[0]
         checked, _ = sp.checkodesol(ode, solution)
     except (NotImplementedError, TypeError, ValueError):
         return _refused(text, mode, "unsupported problem")

@@ -104,3 +104,12 @@ Append-only. One dated entry per decision. Supersession is a new entry, never an
 - Decision: a shelf title that looks like a file name falls back to the folder id, and `/book/meta` reads the shelf title instead of the raw index
 - Evidence: `pnpm verify` green — 55 Python tests; `/books` and `/book/meta` both report `Kreyszig`
 - Evidence: browser pass on 8788 — the selector lists `Kreyszig` and `fixture-linear-algebra`; a pinned spot solved `y' + y = x` to `C1*exp(-x) + x - 1` in 4 verified steps; clearing `localStorage` and reloading restored the spot, its note and its answer from `/annotations`; the fixture book opened with its own 3-page TOC and none of the Kreyszig spots
+
+## 2026-11-27 — practice beside the page
+- Owner correction: the reader looked finished but solved nothing — the authored corpus was unreachable from it and nothing graded the owner's own work
+- Decision: every corpus item carries a book `section`, and `/problems?section=1.3` feeds a practice list in the Study rail for the section the open page belongs to, one click per problem
+- Decision: `POST /check` grades by substitution — algebra values must zero the equation and account for every root, an ODE answer must differentiate into the slope; string match is never the verdict
+- Decision: `check` is a logged verb, so the packet carries `Own answers: 1 correct of 2 checked` and Progress shows both counts
+- Rejected: decoding the book's exercise formulas from the text layer — the font stream is scrambled (`y ␃ x2>4`), and a mis-read equation would ship a confidently wrong answer
+- Defect the corpus gate caught: `_sympify_side` bound `sin`, `cos`, `exp` and `pi` to plain symbols, so trigonometric slopes were unreadable in algebra, calculus and ODE alike
+- Evidence: `pnpm verify` green — 68 Python tests, strict TypeScript clean; browser run on 8788 — Practice 1.1 lists 3 problems, `y' = cos(x)` solved in 4 steps to `C1 + sin(x)`, `2*x` answered "does not reproduce the slope", `C1 + sin(x)` answered Correct, Progress shows `1 your correct` / `2 your tries`

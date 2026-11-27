@@ -103,6 +103,7 @@ apps/api/src/
   engine.py      algebra adapter, AST whitelist, /solve core
   calculus.py    diff / integrate, inverse-operation cross-check
   ode.py         first-order ODEs: isolate y', classify, checkodesol substitution
+  grade.py       grades a student's answer by substitution, never by string match
   claims.py      universal {domain, payload, mode} router
   corpus.py      CC0 seed corpus
   sources.py     license research index
@@ -125,6 +126,8 @@ docs/            brief, plans, research, design record, this handoff
 - `POST /compute` — `expression`, `kind` (`diff`/`integrate`), `variable`, `mode`
 - `POST /claim` — `{domain, payload, mode}`
 - `GET /prompts`
+- `GET /problems?section=1.3` — the corpus items anchored to one book section
+- `POST /check` — `{problem, answer}` → `{correct, expected, reason}`; substitution, not match
 - `GET /books` — `{items, default}`; `POST /books/import?name=` — raw PDF body, forges one
 - `GET /book`, `/book/meta?book=`, `/book/page/{n}?book=`, `/book/page/{n}.png?book=`,
   `/book/search?q=&book=`
@@ -175,7 +178,7 @@ Nothing staged, nothing pushed, no PR.
 
 ### Verification evidence
 
-- `pnpm verify` green: **55 Python tests passed**, strict TypeScript clean (`tsc --noEmit`).
+- `pnpm verify` green: **68 Python tests passed**, strict TypeScript clean (`tsc --noEmit`).
 - `node --check` on the extracted reader script: syntax ok (21,405 chars).
 - Earlier browser proof on the reader (before the newest interactive edits): page 28
   legible with active section highlighted; equation solve 4 steps, answer `2`; derivative
@@ -188,6 +191,10 @@ Nothing staged, nothing pushed, no PR.
   Screenshots: `~/Desktop/math-step-by-step-local/kreyszig/verify-{study,progress}.png`.
 - Two defects that pass found and fixed: the packet was read before the event queue flushed,
   and `^` was refused as `unsafe expression`.
+- Browser-verified practice on 8788: page 28 showed `Practice 1.1` with 3 problems;
+  clicking `y' = cos(x)` solved it in 4 verified steps to `C1 + sin(x)`; the answer `2*x`
+  was reported as not reproducing the slope, `C1 + sin(x)` as correct, and Progress showed
+  `1 your correct` / `2 your tries`. Screenshot: `…-local/verify-practice.png`.
 - Browser-verified the shelf on 8788: the selector lists `Kreyszig` and
   `fixture-linear-algebra`; spot 4 on page 28 solved `y' + y = x` into `C1*exp(-x) + x - 1`
   in 4 verified steps; `localStorage` was cleared and a reload restored the spot, its note
@@ -238,6 +245,8 @@ Nothing staged, nothing pushed, no PR.
 3. **Add more universal adapters behind `claims.py`:** ~~ODE~~ done (`ode.py`, separable and
    linear first order, checked by substitution); next linear algebra, vector calculus,
    Fourier, complex variables, units. This is what makes "any problem from Kreyszig" true.
+   The grader in `grade.py` needs the same adapter as the solver: add both together.
+   Corpus coverage is the other half — only sections 1.1, 1.3 and 1.5 have practice today.
 4. **Add tutor-mode chips and prompt copy/preview to the Expo app** (`apps/app/app/index.tsx`)
    and link the reader from the app. The app currently only has algebra, two mode chips,
    library, dependency path, and answer view.
