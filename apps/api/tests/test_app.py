@@ -36,3 +36,27 @@ def test_problems_route_returns_the_seed_corpus():
 
 def test_unknown_problem_is_404():
     assert client.get("/problems/missing").status_code == 404
+
+
+def test_sources_route_returns_the_registry():
+    response = client.get("/sources")
+    assert response.status_code == 200
+    items = response.json()["items"]
+    assert len(items) >= 8
+    assert any(item["decision"] == "blocked" for item in items)
+
+
+def test_compute_route_differentiates():
+    response = client.post(
+        "/compute",
+        json={"expression": "x**3", "kind": "diff", "variable": "x", "mode": "clearest"},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["badge"] == "verified"
+    assert body["answer"] == "3*x**2"
+
+
+def test_compute_rejects_unknown_kind():
+    response = client.post("/compute", json={"expression": "x**3", "kind": "limit"})
+    assert response.status_code == 422

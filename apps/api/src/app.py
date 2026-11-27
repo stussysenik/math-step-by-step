@@ -8,8 +8,10 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from calculus import compute
 from corpus import get_problem, load_problems
 from engine import ENGINE_VERSION, solve
+from sources import load_sources
 
 app = FastAPI(title="math-step-by-step", version=ENGINE_VERSION)
 
@@ -48,3 +50,20 @@ def problem_route(problem_id: str) -> dict:
     if item is None:
         raise HTTPException(status_code=404, detail="unknown problem")
     return item
+
+
+@app.get("/sources")
+def sources_route() -> dict:
+    return {"items": load_sources()}
+
+
+class ComputeRequest(BaseModel):
+    expression: str = Field(min_length=1)
+    kind: Literal["diff", "integrate"] = "diff"
+    variable: Literal["x", "y", "t"] = "x"
+    mode: Literal["clearest", "fastest"] = "clearest"
+
+
+@app.post("/compute")
+def compute_route(request: ComputeRequest) -> dict:
+    return compute(request.expression, request.kind, request.variable, request.mode)
