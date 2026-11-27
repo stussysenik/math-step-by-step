@@ -4,12 +4,13 @@ Role: mutable board. `JOURNAL.md` owns why; `THESIS.md` owns direction; `docs/BR
 the owner's words.
 
 ## Active
-- Book reader, verified solver, tutor prompts, and learner log shipped as one study surface
+- Shelf: any forged book opens by id; a PDF imported in the reader becomes one
+- Annotations fold from the learning log; the browser cache is only a cache
+- Book reader, verified solver, tutor prompts, and learner log are one study surface
 - Local working copy: 1283 pages at 150 DPI, 223 TOC entries, 155 MB, outside the repo
 - Plan: `docs/design-reader.md`; state transfer: `docs/HANDOFF.md`
-- Gate: `pnpm verify` green — 40 Python tests, strict TypeScript clean
-- Browser-proven on 8788: Study pin → solve in place, Drill reveal, Progress packet, reload persistence
-- Next: ODE and linear-algebra adapters behind `claims.py`; then the license-gated corpus
+- Gate: `pnpm verify` green — 54 Python tests, strict TypeScript clean
+- Next: linear-algebra adapter behind `claims.py`; then the license-gated corpus
 - Constraint: OCW terms are non-commercial; paid distribution needs separate permission
 - Constraint: Kreyszig is a solve input from owner screenshots, never corpus text
 
@@ -27,3 +28,4 @@ the owner's words.
 - [x] 2026-11-27 — Scandinavian reader, verified solver, tutor prompt registry
 - [x] 2026-11-27 — Caret powers accepted as exponents in algebra and calculus
 - [x] 2026-11-27 — Learning event store, session packet, browser proof of Study/Drill/Progress
+- [x] 2026-11-27 — Book shelf, PDF import, annotations folded from the log

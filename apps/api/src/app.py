@@ -4,11 +4,12 @@ from __future__ import annotations
 
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 
+import books
 from book import meta as book_meta
 from book import page as book_page
 from book import page_image as book_page_image
@@ -18,6 +19,7 @@ from calculus import compute
 from claims import check
 from corpus import get_problem, load_problems
 from engine import ENGINE_VERSION, solve
+from learner import annotations as learner_annotations
 from learner import context as learner_context
 from learner import record as record_events
 from learner import state as learner_state
@@ -132,26 +134,43 @@ def learner_context_route(session: str) -> dict:
     return learner_context(session)
 
 
+@app.get("/annotations/{session}")
+def annotations_route(session: str, book: str | None = None) -> dict:
+    """Marginalia folded from the log, so a cleared browser still reads them."""
+    return {"items": learner_annotations(session, book)}
+
+
+@app.get("/books")
+def books_route() -> dict:
+    return {"items": books.entries(), "default": books.default_id()}
+
+
+@app.post("/books/import")
+async def books_import_route(request: Request, name: str = "book.pdf") -> dict:
+    """Forge a working copy from a PDF the reader uploads. Local only."""
+    return books.forge(await request.body(), name)
+
+
 @app.get("/book")
 def book_reader_route() -> HTMLResponse:
     return book_reader()
 
 
 @app.get("/book/meta")
-def book_meta_route() -> dict:
-    return book_meta()
+def book_meta_route(book: str | None = None) -> dict:
+    return book_meta(book)
 
 
 @app.get("/book/page/{number}.png")
-def book_page_image_route(number: int) -> FileResponse:
-    return book_page_image(number)
+def book_page_image_route(number: int, book: str | None = None) -> FileResponse:
+    return book_page_image(number, book)
 
 
 @app.get("/book/page/{number}")
-def book_page_route(number: int) -> dict:
-    return book_page(number)
+def book_page_route(number: int, book: str | None = None) -> dict:
+    return book_page(number, book)
 
 
 @app.get("/book/search")
-def book_search_route(q: str = "") -> dict:
-    return book_search(q)
+def book_search_route(q: str = "", book: str | None = None) -> dict:
+    return book_search(q, book)

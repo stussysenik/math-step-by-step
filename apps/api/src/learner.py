@@ -100,13 +100,79 @@ def _seconds(value: str) -> float:
         return 0.0
 
 
+def _payload(row: sqlite3.Row) -> dict:
+    try:
+        value = json.loads(row["payload"] or "{}")
+    except ValueError:
+        return {}
+    return value if isinstance(value, dict) else {}
+
+
+def _fold_spots(rows: list[sqlite3.Row]) -> dict[str, dict]:
+    """Annotations are a fold, not a table: create, note, solve and delete."""
+    spots: dict[str, dict] = {}
+    for row in rows:
+        payload = _payload(row)
+        # A solve names its annotation in the payload; every other verb uses object.
+        sid = str(
+            (payload.get("spot") or "")
+            if row["verb"] == "solve"
+            else row["object"] or payload.get("id") or ""
+        )
+        if row["verb"] == "spot_create":
+            if not sid:
+                continue
+            spots[sid] = {
+                "id": sid,
+                "page": row["page"],
+                "x": float(payload.get("x", 0.5) or 0.5),
+                "y": float(payload.get("y", 0.5) or 0.5),
+                "note": "",
+                "problem": "",
+                "kind": payload.get("kind") or "equation",
+                "book": payload.get("book"),
+                "section": row["section"],
+                "result": None,
+                "createdAt": int(payload.get("createdAt") or 0),
+            }
+            continue
+        spot = spots.get(sid)
+        if spot is None:
+            continue
+        if row["verb"] == "spot_delete":
+            spots.pop(sid, None)
+        elif row["verb"] == "note_edit":
+            spot["note"] = str(payload.get("note") or "")
+            if "problem" in payload:
+                spot["problem"] = str(payload.get("problem") or "")
+        elif row["verb"] == "solve" and sid:
+            spot["problem"] = str(payload.get("problem") or spot["problem"])
+            spot["kind"] = payload.get("kind") or spot["kind"]
+            spot["result"] = {
+                "badge": payload.get("badge"),
+                "step_count": payload.get("step_count", 0),
+                "answer": payload.get("answer"),
+                "reason": payload.get("reason"),
+            }
+    return spots
+
+
+def annotations(session: str, book: str | None = None) -> list[dict]:
+    """Current marginalia for one book. Untagged spots predate the shelf."""
+    items = [
+        spot
+        for spot in _fold_spots(_rows(session)).values()
+        if book is None or spot["book"] in (None, book)
+    ]
+    return sorted(items, key=lambda spot: (spot["page"] or 0, spot["createdAt"]))
+
+
 def state(session: str) -> dict:
     """Fold the log into the current learner state."""
     rows = _rows(session)
     pages: dict[int, dict] = {}
     solves = {"verified": 0, "refused": 0}
     reveals: dict[int, int] = {}
-    spots = 0
     notes = 0
     last_page = None
     last_section = None
@@ -138,8 +204,6 @@ def state(session: str) -> dict:
                 solves["verified"] += 1
         elif row["verb"] == "reveal" and page is not None:
             reveals[page] = reveals.get(page, 0) + 1
-        elif row["verb"] == "spot_create":
-            spots += 1
         elif row["verb"] == "note_edit":
             notes += 1
 
@@ -172,7 +236,7 @@ def state(session: str) -> dict:
         "study_seconds": int(sum(entry["seconds"] for entry in pages.values())),
         "solves": solves,
         "reveals": sum(reveals.values()),
-        "spots": spots,
+        "spots": len(_fold_spots(rows)),
         "notes": notes,
         "last_page": last_page,
         "last_section": last_section,
@@ -219,7 +283,8 @@ def context(session: str, limit: int = 5) -> dict:
                     f" ({payload.get('badge', '?')}, {payload.get('step_count', 0)} steps)"
                 )
             elif row["verb"] == "note_edit":
-                lines.append(f"- p{row['page']}: note {row['object'] or ''}")
+                note = " ".join(str(payload.get("note") or "").split())[:80]
+                lines.append(f"- p{row['page']}: note {note}")
             else:
                 lines.append(f"- p{row['page']}: pinned a spot")
     if snapshot["next_page"]:

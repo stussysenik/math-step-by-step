@@ -3,7 +3,7 @@ import json
 from fastapi.testclient import TestClient
 
 from app import app
-from learner import context, record, state
+from learner import annotations, context, record, state
 
 client = TestClient(app)
 
@@ -81,6 +81,61 @@ def test_event_and_learner_routes(monkeypatch, tmp_path):
     packet = client.get(f"/learner/{SESSION}/context").json()
     assert "Subject: book" in packet["text"]
     assert json.dumps(packet["state"])  # serializable
+
+
+def annotation_events() -> list[dict]:
+    return [
+        {
+            "verb": "spot_create", "page": 28, "section": "1.1 Basic Concepts", "object": "s1",
+            "payload": {"id": "s1", "x": 0.51, "y": 0.22, "kind": "equation", "book": "kreyszig", "createdAt": 1},
+        },
+        {
+            "verb": "note_edit", "page": 28, "object": "s1",
+            "payload": {"id": "s1", "note": "watch the sign", "problem": "3*x + 5 = 11"},
+        },
+        {
+            "verb": "solve", "page": 28, "object": "3*x + 5 = 11",
+            "payload": {"spot": "s1", "problem": "3*x + 5 = 11", "kind": "equation", "badge": "verified", "step_count": 4, "answer": "2"},
+        },
+        {"verb": "spot_create", "page": 30, "object": "s2", "payload": {"id": "s2", "book": "other", "createdAt": 2}},
+        {"verb": "spot_delete", "page": 30, "object": "s2"},
+    ]
+
+
+def test_annotations_fold_create_note_solve_delete(monkeypatch, tmp_path):
+    monkeypatch.setenv("LEARNER_DB", str(tmp_path / "learner.db"))
+    record(SESSION, annotation_events())
+
+    items = annotations(SESSION, "kreyszig")
+    assert len(items) == 1
+    assert items[0]["id"] == "s1"
+    assert items[0]["note"] == "watch the sign"
+    assert items[0]["result"]["answer"] == "2"
+    assert items[0]["x"] == 0.51
+    assert state(SESSION)["spots"] == 1
+
+    assert annotations(SESSION, "other") == []
+    assert [item["id"] for item in annotations(SESSION)] == ["s1"]
+
+
+def test_annotations_route_serves_the_fold(monkeypatch, tmp_path):
+    monkeypatch.setenv("LEARNER_DB", str(tmp_path / "learner.db"))
+    client.post(
+        "/events",
+        json={"session": SESSION, "subject": "kreyszig", "events": annotation_events()},
+    )
+    response = client.get(f"/annotations/{SESSION}", params={"book": "kreyszig"})
+    assert response.status_code == 200
+    items = response.json()["items"]
+    assert [item["id"] for item in items] == ["s1"]
+    assert "watch the sign" in context(SESSION)["text"]
+
+
+def test_note_edit_reaches_the_packet_as_prose(monkeypatch, tmp_path):
+    monkeypatch.setenv("LEARNER_DB", str(tmp_path / "learner.db"))
+    record(SESSION, annotation_events())
+    text = context(SESSION)["text"]
+    assert "note watch the sign" in text
 
 
 def test_short_session_is_rejected(monkeypatch, tmp_path):

@@ -106,8 +106,9 @@ apps/api/src/
   corpus.py      CC0 seed corpus
   sources.py     license research index
   prompts.py     tutor prompt registry
-  book.py        /book meta, page, image, search, reader shell
-  learner.py     NEW: append-only SQLite events, derived state, session packet
+  books.py       the shelf: one folder per book, resolve by id, forge a PDF
+  book.py        /book meta, page, image, search, reader shell (takes a book id)
+  learner.py     append-only SQLite events, derived state, annotations, packet
   app.py         all HTTP routes
   static/reader.html   the study surface (book + solver + tutor + progress)
   tools/bookforge.py   PDF -> book.json + 150 DPI page images
@@ -123,10 +124,14 @@ docs/            brief, plans, research, design record, this handoff
 - `POST /compute` — `expression`, `kind` (`diff`/`integrate`), `variable`, `mode`
 - `POST /claim` — `{domain, payload, mode}`
 - `GET /prompts`
-- `GET /book`, `/book/meta`, `/book/page/{n}`, `/book/page/{n}.png`, `/book/search?q=`
+- `GET /books` — `{items, default}`; `POST /books/import?name=` — raw PDF body, forges one
+- `GET /book`, `/book/meta?book=`, `/book/page/{n}?book=`, `/book/page/{n}.png?book=`,
+  `/book/search?q=&book=`
   - Route order matters: `.png` route is declared before the int route.
+  - No `book` means the configured `BOOKFORGE_DIR` book, else the first on the shelf.
 - `POST /events` — `{session, subject, events: [{verb, page, section, object, payload}]}`
 - `GET /learner/{session}/state`, `GET /learner/{session}/context`
+- `GET /annotations/{session}?book=` — marginalia folded from the log
 
 ### Event schema (`learner.py`)
 
@@ -138,10 +143,15 @@ at 600 s. Weak pages are derived from reveals and refused solves. `context()` re
 `{session, state, text}` with a text packet under ~1200 chars: subject, current page and
 section, study time, solves, reveals, spots, weak pages, last 5 work items, next page.
 
-Reader-side annotations use `localStorage` key `mss.spots.v1`; session id uses
+Reader-side annotations use `localStorage` key `mss.spots.v1` as a cache; session id uses
 `mss.session.v1`. A spot is `{id, page, x, y, note, problem, kind, result, createdAt}` with
 relative page coordinates. Events queue in memory and flush every 4 s, at 20 events, on
 `visibilitychange`, and on `pagehide`.
+
+The server fold is the truth: `spot_create` carries `{id, x, y, kind, book, createdAt}`,
+`note_edit` carries `{id, note, problem}`, a `solve` carries `payload.spot`, and
+`spot_delete` names the id in `object`. The reader syncs on load and merges remote-wins, so
+an unsynced local spot survives while a cleared browser gets its notes back.
 
 ---
 
@@ -162,7 +172,7 @@ Nothing staged, nothing pushed, no PR.
 
 ### Verification evidence
 
-- `pnpm verify` green: **40 Python tests passed**, strict TypeScript clean (`tsc --noEmit`).
+- `pnpm verify` green: **54 Python tests passed**, strict TypeScript clean (`tsc --noEmit`).
 - `node --check` on the extracted reader script: syntax ok (21,405 chars).
 - Earlier browser proof on the reader (before the newest interactive edits): page 28
   legible with active section highlighted; equation solve 4 steps, answer `2`; derivative

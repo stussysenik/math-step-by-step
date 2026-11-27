@@ -10,3 +10,4 @@ dist/
 # Book working copies stay local; never commit a copyrighted source or its pages.
 local/
 *.pdf
+apps/api/data/library/

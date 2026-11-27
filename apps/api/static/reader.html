@@ -70,6 +70,17 @@ button { cursor: pointer; }
 }
 .zoom button:hover { border-color: var(--accent); color: var(--accent); }
 #zoom-label { font-size: 11px; color: var(--muted); width: 36px; text-align: center; font-variant-numeric: tabular-nums; }
+.book-select {
+  height: 32px; max-width: 170px; padding: 0 6px; font-size: 12px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); color: var(--ink);
+}
+.book-import {
+  height: 32px; padding: 0 10px; font-size: 12px; white-space: nowrap;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); color: var(--muted);
+}
+.book-import:hover { border-color: var(--accent); color: var(--accent); }
 
 .shell { display: grid; grid-template-columns: 280px minmax(0, 1fr) 360px; min-height: calc(100vh - 56px); }
 .rail { position: sticky; top: 56px; height: calc(100vh - 56px); overflow: auto; background: var(--surface); }
@@ -140,7 +151,7 @@ textarea {
   background: var(--paper); padding: 10px; font: 12px/1.55 var(--mono);
 }
 textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 30%, transparent); outline-offset: 1px; }
-.chips { display: flex; gap: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .chips.wrap { flex-wrap: wrap; }
 .chip {
   border: 1px solid var(--line); background: var(--surface); color: var(--muted);
@@ -224,6 +235,9 @@ textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 30%, transp
 <body>
 <header class="topbar">
   <a class="brand" href="/book">math<span>·</span>step</a>
+  <select id="book-select" class="book-select" aria-label="Book" hidden></select>
+  <button id="import-book" class="book-import" title="Forge a working copy from a PDF">＋ PDF</button>
+  <input id="pdf-input" type="file" accept="application/pdf" hidden>
   <div class="searchbox">
     <input id="search" type="search" placeholder="Search the book" autocomplete="off" aria-label="Search the book">
     <kbd>/</kbd>
@@ -296,6 +310,7 @@ textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 30%, transp
           <button class="chip active" data-kind="equation">equation</button>
           <button class="chip" data-kind="diff">derivative</button>
           <button class="chip" data-kind="integrate">integral</button>
+          <button class="chip" data-kind="ode">differential</button>
         </div>
       </div>
       <div class="row">
@@ -347,6 +362,8 @@ textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 30%, transp
 
 <script>
 const STORE_KEY = "mss.spots.v1";
+const BOOK = new URLSearchParams(location.search).get("book");
+const q = (url) => BOOK ? `${url}${url.includes("?") ? "&" : "?"}book=${encodeURIComponent(BOOK)}` : url;
 
 const state = {
   meta: null,
@@ -402,7 +419,7 @@ async function flush() {
     await fetch("/events", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ session: sessionId(), events }),
+      body: JSON.stringify({ session: sessionId(), subject: BOOK || "book", events }),
       keepalive: true,
     });
   } catch {
@@ -473,7 +490,10 @@ function addSpot(x, y) {
   };
   state.spots.push(spot);
   saveSpots();
-  emit("spot_create", { object: spot.id });
+  emit("spot_create", {
+    object: spot.id,
+    payload: { id: spot.id, x: spot.x, y: spot.y, kind: spot.kind, book: BOOK, createdAt: spot.createdAt },
+  });
   selectSpot(spot.id);
   $("spot-note").focus();
 }
@@ -594,19 +614,69 @@ async function copyNotes() {
 
 async function init() {
   state.spots = loadSpots();
+  await loadShelf();
   try {
-    state.meta = await json("/book/meta");
+    state.meta = await json(q("/book/meta"));
     $("page-total").textContent = `/ ${state.meta.page_count}`;
     $("page-input").max = state.meta.page_count;
+    document.title = `${state.meta.title} — math-step-by-step`;
     renderToc();
     const fromHash = Number(location.hash.replace("#p", ""));
     await go(Number.isFinite(fromHash) && fromHash > 0 ? fromHash : 1);
+    void syncAnnotations();
     loadPrompts();
   } catch (error) {
-    $("section-title").textContent = "Book unavailable";
+    $("section-title").textContent = "No book open";
     $("page-loading").hidden = true;
     $("page-error").hidden = false;
-    $("page-error").textContent = error.message + ". Set BOOKFORGE_DIR and run tools/bookforge.py.";
+    $("page-error").textContent = error.message + ". Import a PDF with ＋ PDF.";
+  }
+}
+
+async function loadShelf() {
+  try {
+    const data = await json("/books");
+    const select = $("book-select");
+    select.innerHTML = "";
+    for (const item of data.items) {
+      const option = document.createElement("option");
+      option.value = item.id;
+      option.textContent = item.title;
+      option.selected = item.id === (BOOK || data.default);
+      select.appendChild(option);
+    }
+    select.hidden = data.items.length < 2;
+    select.addEventListener("change", () => {
+      const page = state.page > 1 ? `#p${state.page}` : "";
+      location.href = `/book?book=${encodeURIComponent(select.value)}${page}`;
+    });
+  } catch {}
+}
+
+async function importPdf(file) {
+  const button = $("import-book");
+  const label = button.textContent;
+  button.disabled = true;
+  button.textContent = "Forging…";
+  try {
+    const response = await fetch(`/books/import?name=${encodeURIComponent(file.name)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/pdf" },
+      body: file,
+    });
+    if (!response.ok) {
+      let detail = `Import failed (${response.status})`;
+      try { detail = (await response.json()).detail || detail; } catch {}
+      throw new Error(detail);
+    }
+    const made = await response.json();
+    toast(`Forged ${made.title} — ${made.page_count} pages`);
+    setTimeout(() => { location.href = `/book?book=${encodeURIComponent(made.id)}`; }, 700);
+  } catch (error) {
+    toast(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = label;
   }
 }
 
@@ -655,7 +725,7 @@ async function go(page) {
   const image = $("page-image");
   image.hidden = true;
   image.alt = `Page ${state.page}`;
-  image.src = `/book/page/${state.page}.png`;
+  image.src = q(`/book/page/${state.page}.png`);
   image.onload = () => { $("page-loading").hidden = true; image.hidden = false; };
   image.onerror = () => {
     $("page-loading").hidden = true;
@@ -664,7 +734,7 @@ async function go(page) {
   };
 
   try {
-    const data = await json(`/book/page/${state.page}`);
+    const data = await json(q(`/book/page/${state.page}`));
     $("section-title").textContent = data.section || "—";
   } catch (error) {
     $("section-title").textContent = "—";
@@ -681,7 +751,7 @@ async function search(query) {
     return;
   }
   try {
-    const data = await json(`/book/search?q=${encodeURIComponent(query)}`);
+    const data = await json(q(`/book/search?q=${encodeURIComponent(query)}`));
     const box = $("search-results");
     box.innerHTML = "";
     if (!data.items.length) {
@@ -740,17 +810,7 @@ async function solve() {
   $("answer").hidden = true;
   $("answer-empty").hidden = false;
   try {
-    const data = state.kind === "equation"
-      ? await json("/solve", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ problem, mode: state.mode }),
-        })
-      : await json("/compute", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ expression: problem, kind: state.kind, variable: "x", mode: state.mode }),
-        });
+    const data = await runSolve(problem);
     state.answer = data;
     state.revealed = false;
     if (spot) {
@@ -762,6 +822,8 @@ async function solve() {
     emit("solve", {
       object: problem.slice(0, 200),
       payload: {
+        spot: spot?.id ?? null,
+        problem: problem.slice(0, 200),
         kind: state.kind,
         mode: state.mode,
         badge: data.badge,
@@ -780,6 +842,17 @@ async function solve() {
     button.disabled = false;
     renderSpotCard();
   }
+}
+
+async function runSolve(problem) {
+  const post = (url, body) => json(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (state.kind === "equation") return post("/solve", { problem, mode: state.mode });
+  if (state.kind === "ode") return post("/claim", { domain: "ode", payload: { equation: problem }, mode: state.mode });
+  return post("/compute", { expression: problem, kind: state.kind, variable: "x", mode: state.mode });
 }
 
 function renderAnswer(result) {
@@ -926,6 +999,19 @@ async function openProgress() {
   }
 }
 
+async function syncAnnotations() {
+  try {
+    await flush();
+    const data = await json(q(`/annotations/${sessionId()}`));
+    const remote = (data.items || []).filter(isSpot);
+    const kept = state.spots.filter((spot) => !remote.some((item) => item.id === spot.id));
+    state.spots = [...remote, ...kept];
+    saveSpots();
+    renderSpots();
+    renderPins();
+  } catch {}
+}
+
 async function copyContext() {
   const text = $("context-text").textContent;
   try {
@@ -950,6 +1036,12 @@ $("copy-notes").addEventListener("click", copyNotes);
 $("copy-context").addEventListener("click", copyContext);
 $("spot-delete").addEventListener("click", deleteSpot);
 $("pin-layer").addEventListener("click", pageClick);
+$("import-book").addEventListener("click", () => $("pdf-input").click());
+$("pdf-input").addEventListener("change", (event) => {
+  const file = event.target.files?.[0];
+  if (file) void importPdf(file);
+  event.target.value = "";
+});
 
 let saveTimer;
 let noteTimer;
@@ -965,12 +1057,25 @@ function touchSpot(patch) {
 $("spot-note").addEventListener("input", (event) => {
   const value = event.target.value;
   touchSpot({ note: value });
-  clearTimeout(noteTimer);
-  noteTimer = setTimeout(() => emit("note_edit", { object: value.slice(0, 200) }), 900);
+  queueNote();
 });
 $("problem").addEventListener("input", (event) => {
-  if (activeSpot()) touchSpot({ problem: event.target.value });
+  if (!activeSpot()) return;
+  touchSpot({ problem: event.target.value });
+  queueNote();
 });
+
+function queueNote() {
+  const spot = activeSpot();
+  if (!spot) return;
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => {
+    emit("note_edit", {
+      object: spot.id,
+      payload: { id: spot.id, note: spot.note, problem: spot.problem },
+    });
+  }, 900);
+}
 
 let searchTimer;
 $("search").addEventListener("input", (event) => {

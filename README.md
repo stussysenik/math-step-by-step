@@ -44,6 +44,10 @@ never corpus material.
 page ranges, and page text, plus `pages/NNNN.png` at 150 DPI. The copy lives outside the
 repo; the repo ships the pipeline and the reader shell.
 
+Every forged book sits on a shelf. `LIBRARY_DIR` names the shelf folder (default
+`apps/api/data/library`, gitignored); `BOOKFORGE_DIR` adds one existing working copy without
+copying its pages. In the reader, `＋ PDF` forges the file you pick straight onto the shelf.
+
 ```sh
 cd apps/api
 uv run python tools/bookforge.py --pdf /path/to/book.pdf --out /path/to/local/book
@@ -53,4 +57,6 @@ BOOKFORGE_DIR=/path/to/local/book pnpm dev:api
 
 Open `http://127.0.0.1:8787/book`. The reader keeps the book's own page images, so order,
 figures, and formulas stay exactly as printed. Search, page jump, zoom, the verified solver,
-and the tutor prompts sit in one surface. Design record: `docs/design-reader.md`.
+marginal annotations, and the tutor prompts sit in one surface. Notes are logged, so a
+cleared browser re-reads them from `/annotations/{session}`. Design record:
+`docs/design-reader.md`.

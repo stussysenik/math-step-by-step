@@ -77,3 +77,14 @@ Append-only. One dated entry per decision. Supersession is a new entry, never an
 - Evidence: browser run on 8788 — spot at relative page coordinates, verified quadratic `x^2 - 5*x + 6 = 0` in 4 steps to `2, 3`, drill gate then reveal, packet showing `2 verified, 1 refused · reveals: 3 · spots: 3`, spot and note surviving a reload
 - Evidence: `pnpm verify` green — 40 Python tests, strict TypeScript clean
 - Note: the browser panel delivered no pointer input (document hidden), so handlers were driven with DOM events on the same elements; layout was checked from screenshots
+
+## 2026-11-27 — the shelf and the margin
+- Owner ask: a universal reader for any book, annotations, specialised on college math
+- Decision: a book is one folder on a shelf (`apps/api/data/library`, gitignored) resolved by id; `BOOKFORGE_DIR` is listed as one more book instead of the only one
+- Decision: `POST /books/import` forges a working copy from raw PDF bytes; the reader uploads the picked file and the PDF never enters the repo
+- Decision: annotations stay a fold of the append-only log — `spot_create`, `note_edit`, `solve` carrying `spot`, `spot_delete`; no second table and no mutable projection
+- Decision: the server fold is the truth and `localStorage` is a write-through cache; a cleared browser re-reads its marginalia, and a spot whose event never reached the server is kept rather than dropped
+- Rejected: a multipart upload plus `python-multipart` for one file — a raw request body needs no new dependency
+- Rejected: a durable `annotations` table — derived state already has one home, the log
+- Evidence: `pnpm verify` green — 54 Python tests, strict TypeScript clean; reader script parses (24,406 bytes)
+- Defects the gate caught: solve events lost the spot link in the fold, so a solved spot forgot its answer; an unknown book id on an empty shelf answered 503 instead of 404
