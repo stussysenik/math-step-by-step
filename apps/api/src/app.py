@@ -18,6 +18,9 @@ from calculus import compute
 from claims import check
 from corpus import get_problem, load_problems
 from engine import ENGINE_VERSION, solve
+from learner import context as learner_context
+from learner import record as record_events
+from learner import state as learner_state
 from prompts import load_prompts
 from sources import load_sources
 
@@ -92,6 +95,41 @@ def claim_route(request: ClaimRequest) -> dict:
 @app.get("/prompts")
 def prompts_route() -> dict:
     return {"items": load_prompts()}
+
+
+class EventItem(BaseModel):
+    verb: str = Field(min_length=1)
+    page: int | None = None
+    section: str | None = None
+    object: str | None = None
+    payload: dict = Field(default_factory=dict)
+
+
+class EventBatch(BaseModel):
+    session: str = Field(min_length=8, max_length=64)
+    subject: str = "book"
+    events: list[EventItem] = Field(default_factory=list, max_length=200)
+
+
+@app.post("/events")
+def events_route(batch: EventBatch) -> dict:
+    """Append-only learning log: one batch, unknown verbs dropped."""
+    return record_events(
+        batch.session,
+        [event.model_dump() for event in batch.events],
+        batch.subject,
+    )
+
+
+@app.get("/learner/{session}/state")
+def learner_state_route(session: str) -> dict:
+    return learner_state(session)
+
+
+@app.get("/learner/{session}/context")
+def learner_context_route(session: str) -> dict:
+    """The deterministic session packet a tutor reads instead of a transcript."""
+    return learner_context(session)
 
 
 @app.get("/book")

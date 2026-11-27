@@ -67,3 +67,13 @@ Append-only. One dated entry per decision. Supersession is a new entry, never an
 - Evidence: 33 Python tests green, strict TypeScript clean; browser proof of page 28, equation solve (4 steps, answer 2), derivative solve (`2*x`), tutor prompt fill, no console errors after the favicon fix
 - Note: the named `constrained-todo` and `scandinavian design` skills are not installed; principles applied directly in `docs/design-reader.md`
 - Note: port 8787 is occupied by an unrelated bun app, so the reader was verified on 8788
+
+## 2026-11-27 — learning store and the study proof
+- Owner ask: track what the reader paid attention to, and keep the whole thing universal
+- Decision: the learning log is append-only SQLite; learner state and the tutor packet are derived at read time, so the log is the only source of truth
+- Decision: the reader flushes its event queue before reading the packet — the browser showed a fresh solve and reveal missing from Progress
+- Decision: `^` normalizes to `**` at the single `validate_expression` boundary; a typed quadratic was refused as "unsafe expression"
+- Decision: weak pages fold to one row per page, strongest reason wins; a page listed twice is noise
+- Evidence: browser run on 8788 — spot at relative page coordinates, verified quadratic `x^2 - 5*x + 6 = 0` in 4 steps to `2, 3`, drill gate then reveal, packet showing `2 verified, 1 refused · reveals: 3 · spots: 3`, spot and note surviving a reload
+- Evidence: `pnpm verify` green — 40 Python tests, strict TypeScript clean
+- Note: the browser panel delivered no pointer input (document hidden), so handlers were driven with DOM events on the same elements; layout was checked from screenshots
