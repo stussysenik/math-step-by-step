@@ -1,0 +1,26 @@
+from fastapi.testclient import TestClient
+
+from app import app
+
+client = TestClient(app)
+
+
+def test_health_reports_engine_version():
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json()["ok"] is True
+    assert response.json()["engine_version"] == "0.1.0"
+
+
+def test_solve_returns_one_complete_answer():
+    response = client.post("/solve", json={"problem": "3*x + 5 = 11", "mode": "clearest"})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["badge"] == "verified"
+    assert body["step_count"] == 4
+    assert body["answer"] == "2"
+
+
+def test_unknown_mode_is_422_not_a_fallback():
+    response = client.post("/solve", json={"problem": "3*x + 5 = 11", "mode": "brief"})
+    assert response.status_code == 422
