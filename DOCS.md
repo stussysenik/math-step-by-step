@@ -4,9 +4,10 @@ Role: mutable board. `JOURNAL.md` owns why; `THESIS.md` owns direction; `docs/BR
 the owner's words.
 
 ## Active
-- Universal claim seam and screenshot intake shipped
-- Plan: `docs/superpowers/plans/2026-11-27-corpus-and-ui.md`
-- Gate: `pnpm verify` green — 29 Python tests, strict TypeScript clean
+- Book reader, verified solver, and tutor prompts shipped as one study surface
+- Local working copy: 1283 pages at 150 DPI, 223 TOC entries, 155 MB, outside the repo
+- Plan: `docs/design-reader.md`
+- Gate: `pnpm verify` green — 33 Python tests, strict TypeScript clean
 - Next: ODE and linear-algebra adapters behind `claims.py`; then the license-gated corpus
 - Constraint: OCW terms are non-commercial; paid distribution needs separate permission
 - Constraint: Kreyszig is a solve input from owner screenshots, never corpus text
@@ -21,3 +22,5 @@ the owner's words.
 - [x] 2026-11-27 — Source license and pointer research — commit `2e464d3`
 - [x] 2026-11-27 — Calculus adapter and source registry — commit `439dbfc`
 - [x] 2026-11-27 — Universal claim router and screenshot runbook
+- [x] 2026-11-27 — Bookforge: 1283-page local working copy with TOC and text
+- [x] 2026-11-27 — Scandinavian reader, verified solver, tutor prompt registry

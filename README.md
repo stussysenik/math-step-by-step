@@ -37,3 +37,20 @@ checker. Algebra and calculus adapters ship today; new domains plug into `claims
 without rewriting the pipeline. To turn a screenshot of a problem into a verified answer,
 follow `docs/screenshot-intake.md`. Copyrighted textbook pages are solve inputs only —
 never corpus material.
+
+## Reader
+
+`tools/bookforge.py` turns any PDF into a local working copy: `book.json` with the TOC,
+page ranges, and page text, plus `pages/NNNN.png` at 150 DPI. The copy lives outside the
+repo; the repo ships the pipeline and the reader shell.
+
+```sh
+cd apps/api
+uv run python tools/bookforge.py --pdf /path/to/book.pdf --out /path/to/local/book
+cd ../..
+BOOKFORGE_DIR=/path/to/local/book pnpm dev:api
+```
+
+Open `http://127.0.0.1:8787/book`. The reader keeps the book's own page images, so order,
+figures, and formulas stay exactly as printed. Search, page jump, zoom, the verified solver,
+and the tutor prompts sit in one surface. Design record: `docs/design-reader.md`.

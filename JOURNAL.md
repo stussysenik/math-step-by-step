@@ -54,3 +54,16 @@ Append-only. One dated entry per decision. Supersession is a new entry, never an
 - Evidence: `pnpm verify` green — 29 Python tests, strict TypeScript clean
 - Process cleanup verified: `pnpm dev` exited 143, Expo web port 8085 has no listener, our uvicorn process is gone
 - Port 8787 is held by an unrelated `bun` app (`gemini:gemini-3.5-flash-lite`, turso) — left untouched
+
+## 2026-11-27 — bookforge and the study surface
+- Owner ask: keep a legible, ordered working copy of the Kreyszig PDF, then build the universal self-learning and tutoring GUI
+- Decision: the PDF is the source of truth; formulas are vector drawings, so pages render at 150 DPI instead of being re-typeset
+- Decision: `tools/bookforge.py` forges `book.json` (223 TOC entries, page ranges, page text) plus 1283 page images
+- Decision: the working copy lives at `~/Desktop/math-step-by-step-local/kreyszig/` (155 MB), outside git; `.gitignore` also blocks `local/` and `*.pdf`
+- Decision: the reader is `apps/api/static/reader.html` — TOC, search, page jump, zoom, verified solver, tutor prompts in one surface
+- Decision: `apps/api/data/prompts.json` holds five original tutor modes; every prompt names the engine as the answer key and forbids recomputation
+- Decision: prompts shape explanation only; the badge still comes from the deterministic checker
+- Rejected: committing the book or its page images; rejected copying prompt text from the GPL-3.0 system-prompts repo — only its registry idea transferred
+- Evidence: 33 Python tests green, strict TypeScript clean; browser proof of page 28, equation solve (4 steps, answer 2), derivative solve (`2*x`), tutor prompt fill, no console errors after the favicon fix
+- Note: the named `constrained-todo` and `scandinavian design` skills are not installed; principles applied directly in `docs/design-reader.md`
+- Note: port 8787 is occupied by an unrelated bun app, so the reader was verified on 8788

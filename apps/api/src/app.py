@@ -6,12 +6,19 @@ from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 
+from book import meta as book_meta
+from book import page as book_page
+from book import page_image as book_page_image
+from book import reader as book_reader
+from book import search as book_search
 from calculus import compute
 from claims import check
 from corpus import get_problem, load_problems
 from engine import ENGINE_VERSION, solve
+from prompts import load_prompts
 from sources import load_sources
 
 app = FastAPI(title="math-step-by-step", version=ENGINE_VERSION)
@@ -80,3 +87,33 @@ class ClaimRequest(BaseModel):
 def claim_route(request: ClaimRequest) -> dict:
     """One intake for any extracted claim, regardless of source format."""
     return check(request.domain, request.payload, request.mode)
+
+
+@app.get("/prompts")
+def prompts_route() -> dict:
+    return {"items": load_prompts()}
+
+
+@app.get("/book")
+def book_reader_route() -> HTMLResponse:
+    return book_reader()
+
+
+@app.get("/book/meta")
+def book_meta_route() -> dict:
+    return book_meta()
+
+
+@app.get("/book/page/{number}.png")
+def book_page_image_route(number: int) -> FileResponse:
+    return book_page_image(number)
+
+
+@app.get("/book/page/{number}")
+def book_page_route(number: int) -> dict:
+    return book_page(number)
+
+
+@app.get("/book/search")
+def book_search_route(q: str = "") -> dict:
+    return book_search(q)
