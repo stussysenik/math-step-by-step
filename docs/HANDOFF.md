@@ -175,7 +175,7 @@ Nothing staged, nothing pushed, no PR.
 
 ### Verification evidence
 
-- `pnpm verify` green: **54 Python tests passed**, strict TypeScript clean (`tsc --noEmit`).
+- `pnpm verify` green: **55 Python tests passed**, strict TypeScript clean (`tsc --noEmit`).
 - `node --check` on the extracted reader script: syntax ok (21,405 chars).
 - Earlier browser proof on the reader (before the newest interactive edits): page 28
   legible with active section highlighted; equation solve 4 steps, answer `2`; derivative
@@ -188,6 +188,12 @@ Nothing staged, nothing pushed, no PR.
   Screenshots: `~/Desktop/math-step-by-step-local/kreyszig/verify-{study,progress}.png`.
 - Two defects that pass found and fixed: the packet was read before the event queue flushed,
   and `^` was refused as `unsafe expression`.
+- Browser-verified the shelf on 8788: the selector lists `Kreyszig` and
+  `fixture-linear-algebra`; spot 4 on page 28 solved `y' + y = x` into `C1*exp(-x) + x - 1`
+  in 4 verified steps; `localStorage` was cleared and a reload restored the spot, its note
+  and its answer from `/annotations`; the fixture book opened with its own 3-page TOC and
+  none of the Kreyszig spots. Screenshot: `…-local/verify-shelf.png`. The `＋ PDF` file
+  input was not clicked (the harness cannot set files); `POST /books/import` is tested.
 
 ---
 
@@ -249,7 +255,7 @@ Nothing staged, nothing pushed, no PR.
 Run from `~/Desktop/math-step-by-step`:
 
 ```sh
-pnpm verify          # 54 Python tests + strict tsc
+pnpm verify          # 55 Python tests + strict tsc
 pnpm dev             # all local surfaces
 pnpm dev:api         # FastAPI only
 pnpm dev:web         # Expo web only

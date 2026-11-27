@@ -9,7 +9,7 @@ the owner's words.
 - Book reader, verified solver, tutor prompts, and learner log are one study surface
 - Local working copy: 1283 pages at 150 DPI, 223 TOC entries, 155 MB, outside the repo
 - Plan: `docs/design-reader.md`; state transfer: `docs/HANDOFF.md`
-- Gate: `pnpm verify` green — 54 Python tests, strict TypeScript clean
+- Gate: `pnpm verify` green — 55 Python tests, strict TypeScript clean
 - Next: linear-algebra adapter behind `claims.py`; then the license-gated corpus
 - Constraint: OCW terms are non-commercial; paid distribution needs separate permission
 - Constraint: Kreyszig is a solve input from owner screenshots, never corpus text
@@ -30,3 +30,4 @@ the owner's words.
 - [x] 2026-11-27 — Learning event store, session packet, browser proof of Study/Drill/Progress
 - [x] 2026-11-27 — Book shelf, PDF import, annotations folded from the log
 - [x] 2026-11-27 — First-order ODE adapter checked by substitution
+- [x] 2026-11-27 — Shelf titles fall back to folder names

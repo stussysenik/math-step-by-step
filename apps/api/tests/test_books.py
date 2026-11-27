@@ -1,3 +1,5 @@
+import json
+
 import pymupdf
 import pytest
 from fastapi.testclient import TestClient
@@ -66,6 +68,16 @@ def test_book_routes_read_one_book_by_id(tmp_path):
 
     assert client.get("/book/search?q=beta&book=beta").json()["items"][0]["page"] == 1
     assert client.get("/book/search?q=beta&book=alpha").json()["items"] == []
+
+
+def test_scan_artifact_titles_fall_back_to_the_folder_name():
+    folder = books.root() / "kreyszig"
+    folder.mkdir()
+    (folder / "book.json").write_text(
+        json.dumps({"title": "fendpaper.qxd", "page_count": 3, "toc": []}), encoding="utf-8"
+    )
+    assert client.get("/books").json()["items"][0]["title"] == "Kreyszig"
+    assert client.get("/book/meta").json()["title"] == "Kreyszig"
 
 
 def test_unknown_book_is_404():

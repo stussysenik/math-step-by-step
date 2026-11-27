@@ -98,3 +98,9 @@ Append-only. One dated entry per decision. Supersession is a new entry, never an
 - Rejected: a `/ode` route — `/claim` already takes any domain, and a route per domain multiplies the seam
 - Defect the smoke run caught: `dsolve` read the bare symbol `y` on the right-hand side as a constant, so `y' = x*y` "verified" `C1 + x**2*y/2`; the slope now substitutes `y(x)` before solving and the test pins that no bare `y` survives the answer
 - Evidence: `pnpm verify` green — 54 Python tests; `y' = x*y` → `C1*exp(x**2/2)`, `y' + y = x` → `C1*exp(-x) + x - 1`, `dy/dx = 2*x` → `C1 + x**2`
+
+## 2026-11-27 — the shelf reads its own names
+- Defect the browser pass caught: Kreyszig's PDF metadata title is `fendpaper.qxd`, so the book selector and the tab title showed a layout file name
+- Decision: a shelf title that looks like a file name falls back to the folder id, and `/book/meta` reads the shelf title instead of the raw index
+- Evidence: `pnpm verify` green — 55 Python tests; `/books` and `/book/meta` both report `Kreyszig`
+- Evidence: browser pass on 8788 — the selector lists `Kreyszig` and `fixture-linear-algebra`; a pinned spot solved `y' + y = x` to `C1*exp(-x) + x - 1` in 4 verified steps; clearing `localStorage` and reloading restored the spot, its note and its answer from `/annotations`; the fixture book opened with its own 3-page TOC and none of the Kreyszig spots

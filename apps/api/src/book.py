@@ -46,9 +46,11 @@ def section_for(toc: list[dict], page: int) -> dict | None:
 
 def meta(book_id: str | None = None) -> dict:
     book = load_book(book_id)
+    resolved = book_id or books.default_id()
+    shelf = next((item["title"] for item in books.entries() if item["id"] == resolved), None)
     return {
-        "id": book_id or books.default_id(),
-        "title": book.get("title", "Untitled"),
+        "id": resolved,
+        "title": shelf or book.get("title", "Untitled"),
         "page_count": book["page_count"],
         "toc": book["toc"],
     }

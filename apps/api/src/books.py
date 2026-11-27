@@ -22,6 +22,7 @@ from fastapi import HTTPException
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 _SLUG = re.compile(r"[^a-z0-9]+")
+_SCAN_TITLE = re.compile(r"\.(?:qxd|indd|pdf|docx?|tex)$", re.I)
 MAX_UPLOAD = 300 * 1024 * 1024
 _DESCRIBED: dict[str, tuple[tuple[int, int], dict]] = {}
 
@@ -61,9 +62,13 @@ def _describe(folder: Path, source: str, book_id: str) -> dict | None:
     data = index(folder)
     if data is None:
         return None
+    title = str(data.get("title") or "").strip()
+    # Scans often carry the layout file name as their title; the shelf is legible.
+    if not title or title == "Untitled" or _SCAN_TITLE.search(title):
+        title = book_id.replace("-", " ").title()
     return {
         "id": book_id,
-        "title": data.get("title") or book_id,
+        "title": title,
         "page_count": int(data.get("page_count") or 0),
         "source": source,
     }
