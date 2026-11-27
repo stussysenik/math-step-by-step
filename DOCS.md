@@ -4,11 +4,12 @@ Role: mutable board. `JOURNAL.md` owns why; `THESIS.md` owns direction; `docs/BR
 the owner's words.
 
 ## Active
-- Verified seed corpus and interactive problem path shipped
+- Universal claim seam and screenshot intake shipped
 - Plan: `docs/superpowers/plans/2026-11-27-corpus-and-ui.md`
-- Gate: `pnpm verify` green — 16 Python tests, strict TypeScript clean
-- Next: ingest MIT OCW paired problem-set and solution PDFs with page and bbox pointers
+- Gate: `pnpm verify` green — 29 Python tests, strict TypeScript clean
+- Next: ODE and linear-algebra adapters behind `claims.py`; then the license-gated corpus
 - Constraint: OCW terms are non-commercial; paid distribution needs separate permission
+- Constraint: Kreyszig is a solve input from owner screenshots, never corpus text
 
 ## Tasks
 - [x] 2026-11-27 — Foundation docs and git init — commit `7d36b72`
@@ -18,3 +19,5 @@ the owner's words.
 - [x] 2026-11-27 — Seed corpus and `/problems` routes — commit `96dd1b8`
 - [x] 2026-11-27 — Library, dependency path, polished renderer — commit `120c338`
 - [x] 2026-11-27 — Source license and pointer research — commit `2e464d3`
+- [x] 2026-11-27 — Calculus adapter and source registry — commit `439dbfc`
+- [x] 2026-11-27 — Universal claim router and screenshot runbook

@@ -29,3 +29,11 @@ docs/        brief, plans, journal, reference
 API listens on 8787. Expo web is pinned to 8085 because 8081 is held by another local
 project. Ctrl+C releases every owned port. Commands are a contract; this table changes with
 them.
+
+## Universal intake
+
+`POST /claim` takes `{domain, payload, mode}` and routes any extracted claim to its
+checker. Algebra and calculus adapters ship today; new domains plug into `claims.py`
+without rewriting the pipeline. To turn a screenshot of a problem into a verified answer,
+follow `docs/screenshot-intake.md`. Copyrighted textbook pages are solve inputs only —
+never corpus material.

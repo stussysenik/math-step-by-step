@@ -60,3 +60,15 @@ def test_compute_route_differentiates():
 def test_compute_rejects_unknown_kind():
     response = client.post("/compute", json={"expression": "x**3", "kind": "limit"})
     assert response.status_code == 422
+
+
+def test_claim_route_accepts_any_domain():
+    response = client.post(
+        "/claim",
+        json={"domain": "algebra", "payload": {"problem": "2*x = 8"}, "mode": "clearest"},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["badge"] == "verified"
+    assert body["domain"] == "algebra"
+    assert body["step_count"] == 4

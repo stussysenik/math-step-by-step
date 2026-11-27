@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from calculus import compute
+from claims import check
 from corpus import get_problem, load_problems
 from engine import ENGINE_VERSION, solve
 from sources import load_sources
@@ -67,3 +68,15 @@ class ComputeRequest(BaseModel):
 @app.post("/compute")
 def compute_route(request: ComputeRequest) -> dict:
     return compute(request.expression, request.kind, request.variable, request.mode)
+
+
+class ClaimRequest(BaseModel):
+    domain: str = Field(min_length=1)
+    payload: dict = Field(default_factory=dict)
+    mode: Literal["clearest", "fastest"] = "clearest"
+
+
+@app.post("/claim")
+def claim_route(request: ClaimRequest) -> dict:
+    """One intake for any extracted claim, regardless of source format."""
+    return check(request.domain, request.payload, request.mode)

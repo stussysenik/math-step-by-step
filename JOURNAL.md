@@ -42,3 +42,15 @@ Append-only. One dated entry per decision. Supersession is a new entry, never an
 - Decision: adding ODE, Fourier, complex-variable, units or layout means a new grammar plus checker, not a pipeline rewrite
 - Rejected: treating the current SymPy equation path as the engine boundary
 - Home: `THESIS.md` owns the constraint; `SCOPE.md` owns the adapter order; this entry owns the history
+
+## 2026-11-27 — universal intake and screenshots
+- Owner ask: solve any problem from the Kreyszig PDF, and work from any screenshot of it
+- Decision: `claims.py` is the universal seam — `{domain, payload, mode}` routes to a checker; response keeps steps, step_count, badge, full refusal
+- Decision: calculus is the second adapter (diff/integrate), cross-checked with the inverse operation; constant-of-integration handled by checking the residual is constant
+- Decision: screenshot workflow lives in `docs/screenshot-intake.md` — agent reads image, transcribes a claim, engine verifies
+- Decision: vision may read an image but never verifies the answer; badge always comes from a deterministic checker
+- Rejected: downloading or OCR-ing the copyrighted Kreyszig PDF into the repo or corpus
+- Rejected: treating "any problem" as already covered — only algebra and calculus have checkers today; uncovered claims refuse with a reason
+- Evidence: `pnpm verify` green — 29 Python tests, strict TypeScript clean
+- Process cleanup verified: `pnpm dev` exited 143, Expo web port 8085 has no listener, our uvicorn process is gone
+- Port 8787 is held by an unrelated `bun` app (`gemini:gemini-3.5-flash-lite`, turso) — left untouched
