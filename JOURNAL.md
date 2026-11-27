@@ -113,3 +113,4 @@ Append-only. One dated entry per decision. Supersession is a new entry, never an
 - Rejected: decoding the book's exercise formulas from the text layer — the font stream is scrambled (`y ␃ x2>4`), and a mis-read equation would ship a confidently wrong answer
 - Defect the corpus gate caught: `_sympify_side` bound `sin`, `cos`, `exp` and `pi` to plain symbols, so trigonometric slopes were unreadable in algebra, calculus and ODE alike
 - Evidence: `pnpm verify` green — 68 Python tests, strict TypeScript clean; browser run on 8788 — Practice 1.1 lists 3 problems, `y' = cos(x)` solved in 4 steps to `C1 + sin(x)`, `2*x` answered "does not reproduce the slope", `C1 + sin(x)` answered Correct, Progress shows `1 your correct` / `2 your tries`
+2026-11-27 — desktop sync: local work pushed to remote; tip verified against remote ref
