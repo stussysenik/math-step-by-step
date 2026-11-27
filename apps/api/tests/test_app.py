@@ -24,3 +24,15 @@ def test_solve_returns_one_complete_answer():
 def test_unknown_mode_is_422_not_a_fallback():
     response = client.post("/solve", json={"problem": "3*x + 5 = 11", "mode": "brief"})
     assert response.status_code == 422
+
+
+def test_problems_route_returns_the_seed_corpus():
+    response = client.get("/problems")
+    assert response.status_code == 200
+    items = response.json()["items"]
+    assert len(items) >= 8
+    assert items[0]["source"]["pointer"]
+
+
+def test_unknown_problem_is_404():
+    assert client.get("/problems/missing").status_code == 404

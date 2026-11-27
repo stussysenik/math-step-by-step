@@ -1,0 +1,74 @@
+[
+  {
+    "id": "lin-01",
+    "topic": "Linear equations · one step",
+    "statement": "3*x + 5 = 11",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/01", "license": "CC0" },
+    "concepts": ["linear-equations"],
+    "requires": [],
+    "next": ["lin-02", "lin-04"]
+  },
+  {
+    "id": "lin-02",
+    "topic": "Linear equations · combine terms",
+    "statement": "2*x - 7 = 9",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/02", "license": "CC0" },
+    "concepts": ["linear-equations"],
+    "requires": ["lin-01"],
+    "next": ["lin-03"]
+  },
+  {
+    "id": "lin-03",
+    "topic": "Linear equations · variables both sides",
+    "statement": "5*x + 2 = 3*x + 10",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/03", "license": "CC0" },
+    "concepts": ["linear-equations"],
+    "requires": ["lin-02"],
+    "next": ["quad-01"]
+  },
+  {
+    "id": "lin-04",
+    "topic": "Linear equations · negative constants",
+    "statement": "4*x + 3 = -5",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/04", "license": "CC0" },
+    "concepts": ["linear-equations"],
+    "requires": ["lin-01"],
+    "next": []
+  },
+  {
+    "id": "rat-01",
+    "topic": "Rational coefficients",
+    "statement": "x/2 + 1 = 5",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/05", "license": "CC0" },
+    "concepts": ["rational-arithmetic"],
+    "requires": ["lin-01"],
+    "next": []
+  },
+  {
+    "id": "quad-01",
+    "topic": "Quadratic equations · factorable",
+    "statement": "x**2 - 5*x + 6 = 0",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/06", "license": "CC0" },
+    "concepts": ["quadratics", "polynomial-factorization"],
+    "requires": ["lin-03"],
+    "next": ["quad-02", "cub-01"]
+  },
+  {
+    "id": "quad-02",
+    "topic": "Quadratic equations · difference of squares",
+    "statement": "x**2 - 4 = 0",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/07", "license": "CC0" },
+    "concepts": ["quadratics"],
+    "requires": ["quad-01"],
+    "next": []
+  },
+  {
+    "id": "cub-01",
+    "topic": "Cubic equations · integer roots",
+    "statement": "x**3 - 6*x**2 + 11*x - 6 = 0",
+    "source": { "kind": "authored", "pointer": "authored:2026-11-27/08", "license": "CC0" },
+    "concepts": ["polynomials", "polynomial-factorization"],
+    "requires": ["quad-01"],
+    "next": []
+  }
+]
