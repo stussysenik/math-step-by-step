@@ -119,3 +119,22 @@ Append-only. One dated entry per decision. Supersession is a new entry, never an
 - Owner ask: push everything so another machine can pick the work up
 - Decision: commit `IDEA2.md`, a chat scratch note, at owner request; all tracked branches were already at remote tips before this change
 - Evidence: `git push --all` exit 0; main tip re-read with `git ls-remote origin refs/heads/main`
+
+## 2026-11-27 — DevTools needs no native build
+- Owner ask: get React Native DevTools and the visual element inspector working in the Expo app
+- Decision: run the app in Expo Go — DevTools, the element inspector and the Components tab are built in; `expo-dev-client` buys nothing because the app imports no custom native modules
+- Decision: reverted the whole detour — dev-client, generated `ios/`, eslint tooling and reanimated/worklets pins; tree is clean and the original manifest passes `expo install --check`
+- Evidence: local Expo docs — press `J` in the Expo terminal to open DevTools, dev menu has "Toggle element inspector", Components tab inspects props and styles; `agent-cli status` reports `expo go compatible`
+- Gap: Expo Go download held ~80 KB/s and was abandoned at 49 MB, so no live inspector capture; open the app in Expo Go and press `J` to confirm
+- FYI: port 8787 is held by `reminder-wall-monorepo`'s API, so this project's `dev:api` cannot bind there until that process stops
+
+## 2026-11-27 — DevTools connected, setup written
+- Owner ask: open the app with React Native DevTools and write the setup down as markdown
+- Decision: Expo Go 57.0.9 on the booted simulator; no native build, no `expo-dev-client`, no cloud credit
+- Defect the socket trace caught: Expo builds `serverBaseUrl` as `http://127.0.0.1:8085`, so a frontend opened from `localhost` upgrades then gets terminated — `DevTools is disconnected / WebSocket disconnected`
+- Decision: open the frontend from `http://127.0.0.1:8085/debugger-frontend/…`; the `ws=` parameter may stay on `localhost`
+- Defect the CDP capture caught: Expo's web service worker serves app HTML for the frontend route in a reused Chrome profile — use a profile that never loaded the web app
+- Defect the target list caught: every app reload increments `page=N`; re-read `/json/list` and reopen the URL after a reload
+- Evidence: CDP `Page.captureScreenshot` and DOM read show title `Expo (agent-cli d525758b) - React Native DevTools`, banner `React Native: 0.86.2`, console `Debugger integration: iOS Bridgeless (RCTHost)`, no disconnect dialog; capture at `docs/screenshots/rn-devtools-connected.png`
+- Evidence: web DevTools restored in a separate Chrome profile — CDP lists both `DevTools - localhost:8085/` and the `math-step-by-step` page; `http://localhost:8085/` returns 200
+- Home: `docs/devtools-setup.md` owns the commands, host rules and troubleshooting; README and `DOCS.md` point to it
