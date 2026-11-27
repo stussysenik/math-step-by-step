@@ -18,7 +18,7 @@
 - Web and native share one screen; no new paid dependency
 
 ## Review Focus
-- A corpus id pointing to a missing next problem → no broken tap target
+- A corpus id pointing to a missing next problem → test fails before merge, not in the UI
 - An unsolvable corpus item → test fails before merge, not in the UI
 - Slow or failed `/problems` fetch → error state with retry, never a blank library
 - Deep link to a problem id → screen opens with that problem solved
@@ -37,16 +37,16 @@
 - Consumes: `solve()` from `apps/api/src/engine.py`
 - Produces: `load_problems() -> list[dict]`, `GET /problems`, `GET /problems/{id}`
 
-- [ ] **Step 1: Write failing tests for corpus coverage, verification, and link integrity**
-- [ ] **Step 2: Run them and confirm failure**
-- [ ] **Step 3: Add the JSON seed and corpus loader, then wire the routes**
-- [ ] **Step 4: Run the suite to green**
-- [ ] **Step 5: Commit**
+- [x] **Step 1: Write failing tests for corpus coverage, verification, and link integrity**
+- [x] **Step 2: Run them and confirm failure**
+- [x] **Step 3: Add the JSON seed and corpus loader, then wire the routes**
+- [x] **Step 4: Run the suite to green** — 16 tests pass
+- [x] **Step 5: Commit** — `96dd1b8`
 
 ### Task 6: Interactive library and dependency surface
 
 **Files:**
-- Create: `apps/app/theme/colors.ts`
+- Create: `apps/app/theme/colors.ts`, `apps/app/src/components/{answer-view,dependency-chain,problem-library}.tsx`
 - Modify: `apps/app/app/_layout.tsx`, `apps/app/app/index.tsx`, `apps/app/src/api.ts`
 - Test: `pnpm typecheck`
 
@@ -54,10 +54,10 @@
 - Consumes: `/problems` from Task 5
 - Produces: library list, prerequisite chain, next-problem taps, four data states
 
-- [ ] **Step 1: Add typed corpus client and four-state fetch**
-- [ ] **Step 2: Style the screen with semantic colors, timeline steps, and dependency chips**
-- [ ] **Step 3: Typecheck green and browser-verify the primary flow**
-- [ ] **Step 4: Commit**
+- [x] **Step 1: Add typed corpus client and four-state fetch**
+- [x] **Step 2: Style the screen with semantic colors, timeline steps, and dependency chips**
+- [x] **Step 3: Typecheck green and browser-verify the primary flow** — quadratic and cubic taps, both modes, deep link
+- [x] **Step 4: Commit** — `120c338`
 
 ### Task 7: Gate and proof
 
@@ -69,6 +69,6 @@
 - Consumes: Tasks 5 and 6
 - Produces: green gate, dated journal entry, capture branch screenshots
 
-- [ ] **Step 1: Run `pnpm verify` green**
-- [ ] **Step 2: Capture before/after proof on the capture branch**
-- [ ] **Step 3: Commit**
+- [x] **Step 1: Run `pnpm verify` green** — 16 Python tests, strict TypeScript clean
+- [x] **Step 2: Capture before/after proof on the capture branch**
+- [x] **Step 3: Commit**

@@ -23,3 +23,15 @@ Append-only. One dated entry per decision. Supersession is a new entry, never an
 - Decision: Expo web pinned to 8085; 8081 is held by another local project
 - Evidence: browser snapshot showed verified/4 steps in `clearest`, verified/2 steps in `fastest`, refused/0 steps on unsafe input; no console errors
 - Captures live on branch `capture/foundation`, not on `main`
+
+## 2026-11-27 — corpus and problem path
+- Decision: seed corpus is authored CC0 JSON with a source pointer per item, not scanned textbook pages
+- Decision: every corpus item must solve to `verified` in CI; a bad item fails the suite before merge
+- Decision: dependency links are problem ids (`requires`, `next`) and are checked for integrity in CI
+- Decision: library shows four states — loading, error with retry, empty, content
+- Decision: selecting a problem solves it immediately and writes `?problem=<id>` to the URL
+- Decision: semantic colors from `expo-router` `Color` with web fallbacks in `theme/colors.ts`
+- Rejected: OCR of copyrighted Kreyszig text or solution manuals into the repo — not licensed
+- Rejected: MITQ dataset — distributed under a data-use agreement, not shippable
+- Evidence: browser proof of quadratic and cubic selection, both modes, deep link, no console errors; `pnpm verify` green
+- Captures live on branch `capture/corpus-ui`, not on `main`
