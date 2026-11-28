@@ -8,7 +8,7 @@
     "dev:web": "pnpm --filter app exec expo start --web --port 8085",
     "dev:app": "pnpm --filter app exec expo start",
     "test": "cd apps/api && uv run pytest -q",
-    "typecheck": "pnpm --filter app exec tsc --noEmit",
+    "typecheck": "pnpm --filter contracts typecheck && pnpm --filter design-system typecheck && pnpm --filter app exec tsc --noEmit",
     "verify": "pnpm test && pnpm typecheck",
     "device:release": "pnpm --filter app exec expo export --platform ios"
   },
