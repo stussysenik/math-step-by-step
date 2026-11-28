@@ -12,6 +12,9 @@ project deltas only and outranks the global mandate.
 - Backend is Python FastAPI, not Hono — SymPy, Z3, Pint, SciPy and mpmath are Python libraries
 - Monorepo: pnpm workspaces + Turborepo; Python app has no JS manifest
 - Expo Router is the only product surface; web and native share one source
+- `~/Desktop/math-step-by-step-vue` is a read-only source of decisions and code to port; this repo is canonical
+- `packages/contracts` holds shared TS types; `packages/design-system` holds framework-free typed tokens
+- Root `DESIGN.md` is the design contract; CSS custom properties do not apply in React Native, so token values live in typed TS
 - Answers are complete in one response — no streaming partial prose
 - Two modes: `clearest` and `fastest`; every answer carries `step_count`
 - Refusal is a full answer with a reason — never a blank or unverified step
@@ -25,5 +28,6 @@ project deltas only and outranks the global mandate.
 ## Structure gate
 Agreed layout at session start: root owns `THESIS.md`, `SCOPE.md`, `README.md`,
 `AGENTS.md`, `DOCS.md`, `JOURNAL.md`; `apps/` holds surfaces; `packages/` holds contracts;
-`docs/` holds brief, plans, journal, and reference material. New top-level folders need a
-fresh owner yes.
+`docs/` holds brief, plans, journal, and reference material. `packages/` was approved
+2026-11-29 for shared contracts and design tokens. New top-level folders need a fresh owner
+yes.

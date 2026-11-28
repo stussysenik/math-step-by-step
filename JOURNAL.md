@@ -119,3 +119,12 @@ Append-only. One dated entry per decision. Supersession is a new entry, never an
 - Owner ask: push everything so another machine can pick the work up
 - Decision: commit `IDEA2.md`, a chat scratch note, at owner request; all tracked branches were already at remote tips before this change
 - Evidence: `git push --all` exit 0; main tip re-read with `git ls-remote origin refs/heads/main`
+
+## 2026-11-29 — close the vue boundary
+- Owner ask: close the boundary and implement the Vue repo's features here, in phases
+- Decision: Expo Router stays the one product surface; the Vue repo is a read-only source of recorded decisions, approved mocks and code to port
+- Decision: no Hono, Vue or Drizzle code lands here — FastAPI already owns the learner folds
+- Decision: `packages/contracts` and `packages/design-system` are added; design tokens become typed TS values because CSS custom properties do not apply in React Native
+- Decision: one local commit per phase; no push, PR or reviewer reply without owner yes in that turn
+- Plan: `docs/superpowers/plans/2026-11-29-port-vue-surface.md`; eight phases 0–7
+- Source repos: `~/Desktop/math-step-by-step-vue` (read-only), `~/Desktop/math-step-by-step` (canonical)

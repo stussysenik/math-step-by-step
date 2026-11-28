@@ -15,6 +15,8 @@ the owner's words.
 - Next: linear-algebra adapter behind `claims.py`; then the license-gated corpus
 - Constraint: OCW terms are non-commercial; paid distribution needs separate permission
 - Constraint: Kreyszig is a solve input from owner screenshots, never corpus text
+- Port: Vue repo's features land here in eight phases; Expo stays the one surface
+- Plan: `docs/superpowers/plans/2026-11-29-port-vue-surface.md`
 
 ## Tasks
 - [x] 2026-11-27 — Foundation docs and git init — commit `7d36b72`
@@ -34,3 +36,4 @@ the owner's words.
 - [x] 2026-11-27 — First-order ODE adapter checked by substitution
 - [x] 2026-11-27 — Shelf titles fall back to folder names
 - [x] 2026-11-27 — Section practice list and deterministic answer grading
+- [ ] 2026-11-29 — active — Port Vue features into Expo, phases 0–7 — plan above
