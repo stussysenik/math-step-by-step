@@ -15,8 +15,11 @@ the owner's words.
 - Next: linear-algebra adapter behind `claims.py`; then the license-gated corpus
 - Constraint: OCW terms are non-commercial; paid distribution needs separate permission
 - Constraint: Kreyszig is a solve input from owner screenshots, never corpus text
-- Port: Vue repo's features land here in eight phases; Expo stays the one surface
+- Port closed: 8 phases landed — engine parity, typed client, session/flags, four surfaces, reader tools, control board
 - Plan: `docs/superpowers/plans/2026-11-29-port-vue-surface.md`
+- Gate: `pnpm verify` green — 69 Python tests, three strict typechecks; browser console clean
+- Visual proof: `docs/mocks/2026-11-29-expo-port/` — five surfaces in light and dark, transcript, steps, deck, 390px mobile
+- `~/Desktop/math-step-by-step-vue` is read-only from now on; this repo is canonical
 
 ## Tasks
 - [x] 2026-11-27 — Foundation docs and git init — commit `7d36b72`
@@ -36,4 +39,11 @@ the owner's words.
 - [x] 2026-11-27 — First-order ODE adapter checked by substitution
 - [x] 2026-11-27 — Shelf titles fall back to folder names
 - [x] 2026-11-27 — Section practice list and deterministic answer grading
-- [ ] 2026-11-29 — active — Port Vue features into Expo, phases 0–7 — plan above
+- [x] 2026-11-29 — done — Plan, board, journal, structure delta — commit `20c9b9f`
+- [x] 2026-11-29 — done — Contracts and typed design tokens — commit `c0209d2`
+- [x] 2026-11-29 — done — Line maps, locator, step decks — 69 tests — commit `8ee61b6`
+- [x] 2026-11-29 — done — Typed API client and session/flags — commits `d043563`, `c433b66`
+- [x] 2026-11-29 — done — Solver split and library surface — commits `d043563`, `47d8364`
+- [x] 2026-11-29 — done — Reader, transcript, ask/locate/steps/decks — commit `ce3e02e`
+- [x] 2026-11-29 — done — Calm nav, theme, mobile, control board — live proof above
+- [ ] 2026-11-29 — active — Close boundary: docs sync, final gate, local commit only

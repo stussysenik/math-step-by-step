@@ -11,3 +11,4 @@ dist/
 local/
 *.pdf
 apps/api/data/library/
+apps/api/data/*.db

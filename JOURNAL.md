@@ -128,3 +128,24 @@ Append-only. One dated entry per decision. Supersession is a new entry, never an
 - Decision: one local commit per phase; no push, PR or reviewer reply without owner yes in that turn
 - Plan: `docs/superpowers/plans/2026-11-29-port-vue-surface.md`; eight phases 0–7
 - Source repos: `~/Desktop/math-step-by-step-vue` (read-only), `~/Desktop/math-step-by-step` (canonical)
+
+## 2026-11-29 — phases 0–2 landed
+- Evidence: `pnpm verify` green, 68 → 69 Python tests, three strict typechecks
+- Decision: contracts and tokens are framework-free TS packages; OKLCH origin recorded in `DESIGN.md`, hex values have one home in `tokens.ts`
+- Decision: two Python modules (`locator.py`, `deck.py`) and five routes ported verbatim; `bookforge.build_lines` writes 1283 page maps into the local book
+- Decision: FastAPI stays the only backend — Hono, Drizzle and Turso were not ported
+- Evidence: `git` commits `20c9b9f`, `c0209d2`, `8ee61b6`, `d043563`, `c433b66`
+
+## 2026-11-29 — reader and tools landed
+- Decision: reader tabs are Page / Transcript / Study / Steps / Deck / Tutor / Progress / Spots; one `locating` ref drives locate and ask
+- Decision: pins, notes and solves stay folds of the append-only event log; `flushEvents()` runs before re-reading the learner packet
+- Decision: `buildTranscript` is pure over line maps, never flat page text; control glyphs become spaces, missing maths is never invented
+- Evidence: live replay with `BOOKFORGE_DIR` on 8790 and Expo web on 8085 — page 42 renders, transcript `SOURCE 24 · NOTE 0`, step player `1/4`, 57 deck sections
+- Evidence: commit `ce3e02e`
+
+## 2026-11-29 — control board and live defects
+- Defect browser pass caught: `Link asChild` with an array style crashed Expo Router on `/`; fixed with `StyleSheet.flatten` in `surface-nav.tsx`
+- Defect interaction pass caught: `expo-secure-store` has no web implementation, so toggles threw `setValueWithKeyAsync is not a function`; added a typed `src/lib/storage.ts` boundary — keychain on native, localStorage on web
+- Decision: `Settings` is one modal route with 96 real switches, three locked invariants, surface reorder/hide and Restore defaults; hiding Library removed `Find` from the nav and Restore defaults brought it back
+- Evidence: `docs/mocks/2026-11-29-expo-port/` — five surfaces in light and dark, transcript, steps, deck, 390px mobile; console clean (info/log only), 390px overflow 0, no target under 44px
+- Rejected: pushing, PR or reviewer reply — publishing stays owner-gated; this change commits locally

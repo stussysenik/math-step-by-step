@@ -184,6 +184,7 @@ export function ReaderView() {
         <View style={styles.row}>
           <TextInput
             testID="reader-search"
+            nativeID="reader-search"
             value={searchText}
             onChangeText={setSearchText}
             onSubmitEditing={() => void search()}

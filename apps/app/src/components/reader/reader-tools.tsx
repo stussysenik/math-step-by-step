@@ -30,6 +30,7 @@ export function LocateBar({ theme, book, onHit }: {
       <View style={styles.row}>
         <TextInput
           testID="locate-input"
+          nativeID="locate-input"
           value={text}
           onChangeText={setText}
           placeholder="p 42 · §1.3 · (6) · text"
@@ -94,6 +95,7 @@ export function AskComposer({ quote, theme, onSolved }: {
       {quote ? <Text style={[styles.quote, { color: palette.inkSecondary }]} numberOfLines={2}>{`“${quote}”`}</Text> : null}
       <TextInput
         testID="ask-input"
+        nativeID="ask-input"
         value={text}
         onChangeText={setText}
         placeholder="Ask about this line"

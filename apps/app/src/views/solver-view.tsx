@@ -84,6 +84,7 @@ export function SolverView() {
       <View style={styles.editor}>
         <TextInput
           testID="problem-input"
+          nativeID="problem-input"
           style={styles.input}
           value={problem}
           onChangeText={setProblem}

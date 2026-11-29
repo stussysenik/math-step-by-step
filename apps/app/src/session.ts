@@ -1,9 +1,9 @@
-import * as SecureStore from "expo-secure-store";
 import { AppState, Appearance } from "react-native";
 import { useSyncExternalStore } from "react";
 import type { EventItem } from "contracts";
 import { api } from "./api";
 import { enabled } from "./features";
+import { read, write } from "./lib/storage";
 
 const SESSION_KEY = "mss.session";
 const THEME_KEY = "mss.theme";
@@ -22,9 +22,9 @@ const notify = () => listeners.forEach((listener) => listener());
 
 export async function hydrateSession(): Promise<void> {
   try {
-    const saved = await SecureStore.getItemAsync(SESSION_KEY);
+    const saved = await read(SESSION_KEY);
     if (enabled("workspace-session-id") && saved && saved.length >= 8) sessionId = saved;
-    const chosen = await SecureStore.getItemAsync(THEME_KEY);
+    const chosen = await read(THEME_KEY);
     if (chosen === "light" || chosen === "dark") themeValue = chosen;
   } catch {
     // Storage is best-effort; a fresh session still answers honestly.
@@ -53,7 +53,7 @@ export async function setTheme(value: Theme): Promise<void> {
   themeValue = value;
   notify();
   try {
-    await SecureStore.setItemAsync(THEME_KEY, value);
+    await write(THEME_KEY, value);
   } catch {
     // Theme still applies this session when storage is unavailable.
   }
@@ -112,7 +112,7 @@ export async function resetSession(): Promise<void> {
   sessionId = freshSession();
   notify();
   try {
-    await SecureStore.setItemAsync(SESSION_KEY, sessionId);
+    await write(SESSION_KEY, sessionId);
   } catch {
     // A fresh session stays in memory when storage is unavailable.
   }

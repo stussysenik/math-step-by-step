@@ -75,6 +75,7 @@ export function StudyPanel({ section, book, page }: { section: string | null; bo
           </Text>
           <TextInput
             testID="own-answer"
+            nativeID="own-answer"
             value={answer}
             onChangeText={setAnswer}
             placeholder="Your answer"
@@ -194,6 +195,7 @@ export function AnnotationList({ items, theme, onDelete }: {
           <Text style={[styles.meta, { color: palette.inkSecondary }]}>{`p ${item.page}`}</Text>
           <TextInput
             testID={`note-${item.id}`}
+            nativeID={`note-${item.id}`}
             value={notes[item.id] ?? item.note}
             onChangeText={(text) => setNotes((current) => ({ ...current, [item.id]: text }))}
             onEndEditing={() => track({ verb: "note_edit", page: item.page ?? undefined, section: item.section ?? undefined, object: item.id, payload: { note: notes[item.id] ?? item.note } })}

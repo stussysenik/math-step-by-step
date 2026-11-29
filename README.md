@@ -8,11 +8,16 @@ Read first: `THESIS.md` (why), `SCOPE.md` (what ships), `docs/BRIEF.md` (owner's
 ## Layout
 
 ```
-apps/api     Python FastAPI verification core
-apps/app     Expo Router surface, web and native
-packages/    shared contracts
-docs/        brief, plans, journal, reference
+apps/api              Python FastAPI verification core and static legacy reader
+apps/app              Expo Router surface, web and native — one source for all four surfaces
+packages/contracts    shared TypeScript contracts
+packages/design-system typed tokens, framework-free
+docs/                 brief, plans, journal, approved visual proof, reference
 ```
+
+Surfaces: `/` solve · `/reader` read · `/library` find · `/study` review · `/settings`
+control board. The reader carries shelf, TOC, page stage, pins, transcript, ask,
+locate, step player, section decks, tutor prompts and the learner packet.
 
 ## Commands
 
@@ -27,8 +32,15 @@ docs/        brief, plans, journal, reference
 | `pnpm device:release` | Local release build, no cloud credit |
 
 API listens on 8787. Expo web is pinned to 8085 because 8081 is held by another local
-project. Ctrl+C releases every owned port. Commands are a contract; this table changes with
-them.
+project. Point the app at another engine with `EXPO_PUBLIC_API_URL=http://127.0.0.1:8790`
+before `pnpm dev:web` — the value is baked into the bundle. Ctrl+C releases every owned
+port. Commands are a contract; this table changes with them.
+
+The reader needs a forged book with line maps:
+`uv run python tools/bookforge.py --pdf <book.pdf> --out <dir>` writes `book.json`,
+`pages/NNNN.png` and `lines/NNNN.json`. Start the API with `BOOKFORGE_DIR=<dir>` to put
+that book on the shelf. An older book without `lines/` answers `available: false` and the
+reader offers re-import instead of a misaligned overlay.
 
 ## Universal intake
 

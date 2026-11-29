@@ -12,6 +12,11 @@ owner says yes; candidate sources are unverified until checked.
 - Free APIs only: local engines first; LLM providers optional with a deterministic mock fallback
 - Repo: pnpm + Turborepo monorepo; FastAPI backend, Expo apps, shared contract package
 
+### 2026-11-29 — v1 surface status
+- Shipped in the Expo surface: solver, library, reader with page images and line maps, pins, notes, section practice, own-answer grading, transcript, locate, step player, decks, tutor prompts, learner packet, calm tokens, mobile, control board
+- Backend parity: `/book/page/{n}/lines`, `/book/locate`, `/book/steps`, `/book/steps/{section}`, `POST /book/steps/build`; `section_count` on the shelf
+- Still open: linear-algebra adapter, license-gated corpus, proof tier, OCR intake, camera capture
+
 ## v1 corpus — open material, exact pointers
 - Ingest open-license college math books and course notes; content-address each unit
 - MIT-OCW-style course shape: chapters paired with 3–4x homework sets, each problem linked to a verified solution

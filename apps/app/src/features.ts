@@ -1,5 +1,5 @@
-import * as SecureStore from "expo-secure-store";
 import { useSyncExternalStore } from "react";
+import { read, write } from "./lib/storage";
 
 export type SurfaceId = "solve" | "reader" | "library" | "study";
 
@@ -72,7 +72,7 @@ function validHidden(value: unknown): SurfaceId[] {
 /** Hydrate once at app start; defaults are honest until storage answers. */
 export async function hydrateFeatures(): Promise<void> {
   try {
-    const saved: unknown = JSON.parse((await SecureStore.getItemAsync(KEY)) ?? "{}");
+    const saved: unknown = JSON.parse((await read(KEY)) ?? "{}");
     const source = saved && typeof saved === "object" ? (saved as Record<string, unknown>) : {};
     snapshot = {
       flags: validFlags(source.flags),
@@ -88,7 +88,7 @@ export async function hydrateFeatures(): Promise<void> {
 function commit(next: Snapshot): void {
   snapshot = next;
   listeners.forEach((listener) => listener());
-  void SecureStore.setItemAsync(KEY, JSON.stringify(next));
+  void write(KEY, JSON.stringify(next));
 }
 
 const subscribe = (listener: () => void): (() => void) => {

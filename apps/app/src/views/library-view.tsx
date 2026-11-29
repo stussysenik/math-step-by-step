@@ -55,6 +55,7 @@ export function LibraryView() {
       {showFilter && (
         <TextInput
           testID="library-filter"
+          nativeID="library-filter"
           value={text}
           onChangeText={setText}
           placeholder="Find"
