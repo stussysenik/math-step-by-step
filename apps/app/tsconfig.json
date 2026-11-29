@@ -5,6 +5,12 @@
     "paths": {
       "@/*": [
         "./*"
+      ],
+      "contracts": [
+        "../../packages/contracts/src/index.ts"
+      ],
+      "design-system": [
+        "../../packages/design-system/src/index.ts"
       ]
     }
   },
