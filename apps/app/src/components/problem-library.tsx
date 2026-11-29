@@ -1,6 +1,7 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { colors, radius, space, touch, typeSize } from "design-system";
+import { useTheme } from "@/src/session";
 import type { Problem } from "@/src/api";
-import { colors } from "@/theme/colors";
 
 export type LibraryState = "loading" | "error" | "empty" | "content";
 
@@ -13,19 +14,27 @@ type Props = {
 };
 
 export function ProblemLibrary({ state, problems, activeId, onSelect, onRetry }: Props) {
+  const palette = colors(useTheme());
+
   if (state === "loading") {
     return (
-      <View testID="library-loading" style={styles.message}>
-        <Text style={styles.muted}>Loading corpus…</Text>
+      <View testID="library-loading" style={styles.message} accessible accessibilityLabel="Loading corpus" accessibilityLiveRegion="polite">
+        <Text style={[styles.muted, { color: palette.inkSecondary }]}>Loading corpus</Text>
       </View>
     );
   }
   if (state === "error") {
     return (
       <View testID="library-error" style={styles.message}>
-        <Text style={styles.muted}>Corpus unavailable</Text>
-        <Pressable testID="library-retry" onPress={onRetry} style={styles.retry}>
-          <Text style={styles.retryText}>Retry</Text>
+        <Text style={[styles.muted, { color: palette.refused }]}>Corpus unavailable</Text>
+        <Pressable
+          testID="library-retry"
+          accessibilityRole="button"
+          accessibilityLabel="Retry loading the problem library"
+          onPress={onRetry}
+          style={[styles.retry, { borderColor: palette.controlBorder }]}
+        >
+          <Text style={[styles.retryText, { color: palette.accent }]}>Retry</Text>
         </Pressable>
       </View>
     );
@@ -33,7 +42,7 @@ export function ProblemLibrary({ state, problems, activeId, onSelect, onRetry }:
   if (state === "empty") {
     return (
       <View testID="library-empty" style={styles.message}>
-        <Text style={styles.muted}>No problems yet</Text>
+        <Text style={[styles.muted, { color: palette.inkSecondary }]}>No problems yet</Text>
       </View>
     );
   }
@@ -51,11 +60,22 @@ export function ProblemLibrary({ state, problems, activeId, onSelect, onRetry }:
           <Pressable
             key={item.id}
             testID={`problem-${item.id}`}
+            accessibilityRole="button"
+            accessibilityLabel={`${item.topic}: ${item.statement}`}
+            accessibilityState={{ selected: active }}
             onPress={() => onSelect(item.id)}
-            style={[styles.card, active && styles.cardActive]}
+            style={[
+              styles.card,
+              {
+                borderColor: active ? palette.accent : palette.controlBorder,
+                backgroundColor: active ? palette.accentSoft : palette.surface,
+              },
+            ]}
           >
-            <Text style={[styles.topic, active && styles.topicActive]}>{item.topic}</Text>
-            <Text style={[styles.statement, active && styles.statementActive]}>
+            <Text style={[styles.topic, { color: active ? palette.accent : palette.inkSecondary }]}>
+              {item.topic}
+            </Text>
+            <Text style={[styles.statement, { color: palette.ink }]}>
               {item.statement}
             </Text>
           </Pressable>
@@ -66,36 +86,31 @@ export function ProblemLibrary({ state, problems, activeId, onSelect, onRetry }:
 }
 
 const styles = StyleSheet.create({
-  list: { gap: 10, paddingVertical: 4 },
+  list: { gap: space[3], paddingVertical: space[1] },
   card: {
     width: 190,
     minHeight: 88,
-    padding: 12,
-    gap: 6,
-    borderRadius: 12,
-    borderCurve: "continuous",
+    padding: space[3],
+    gap: space[2],
+    borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.separator,
-    backgroundColor: colors.background,
   },
-  cardActive: { backgroundColor: colors.accent, borderColor: colors.accent },
-  topic: { fontSize: 11, color: colors.secondary },
-  topicActive: { color: colors.background },
-  statement: { fontSize: 14, color: colors.label, fontVariant: ["tabular-nums"] },
-  statementActive: { color: colors.background, fontWeight: "600" },
+  topic: { fontSize: typeSize.micro },
+  statement: { fontSize: typeSize.body, fontVariant: ["tabular-nums"] },
   message: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    paddingVertical: 16,
+    gap: space[3],
+    paddingVertical: space[4],
   },
-  muted: { fontSize: 13, color: colors.secondary },
+  muted: { fontSize: typeSize.chrome },
   retry: {
     borderWidth: 1,
-    borderColor: colors.accent,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    borderRadius: radius.md,
+    paddingHorizontal: space[3],
+    paddingVertical: space[2],
+    minHeight: touch,
+    justifyContent: "center",
   },
-  retryText: { fontSize: 12, color: colors.accent },
+  retryText: { fontSize: typeSize.chrome },
 });

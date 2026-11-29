@@ -5,11 +5,13 @@ import { api, type Mode, type Problem, type SolveResponse } from "@/src/api";
 import { AnswerView } from "@/src/components/answer-view";
 import { DependencyChain } from "@/src/components/dependency-chain";
 import { ProblemLibrary, type LibraryState } from "@/src/components/problem-library";
-import { colors } from "@/theme/colors";
+import { colors, radius, space, touch, typeSize } from "design-system";
+import { useTheme } from "@/src/session";
 
 const MODES: Mode[] = ["clearest", "fastest"];
 
 export function SolverView() {
+  const palette = colors(useTheme());
   const { problem: linkedId } = useLocalSearchParams<{ problem?: string }>();
   const [problems, setProblems] = useState<Problem[]>([]);
   const [libraryState, setLibraryState] = useState<LibraryState>("loading");
@@ -67,7 +69,7 @@ export function SolverView() {
 
   return (
     <ScrollView
-      style={styles.page}
+      style={[styles.page, { backgroundColor: palette.paper }]}
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
@@ -85,7 +87,9 @@ export function SolverView() {
         <TextInput
           testID="problem-input"
           nativeID="problem-input"
-          style={styles.input}
+          accessibilityLabel="Problem"
+          placeholderTextColor={palette.inkTertiary}
+          style={[styles.input, { borderColor: palette.controlBorder, backgroundColor: palette.surface, color: palette.ink }]}
           value={problem}
           onChangeText={setProblem}
           placeholder="3*x + 5 = 11"
@@ -99,10 +103,19 @@ export function SolverView() {
               <Pressable
                 key={option}
                 testID={`mode-${option}`}
+                accessibilityRole="button"
+                accessibilityLabel={option}
+                accessibilityState={{ selected: mode === option }}
                 onPress={() => setMode(option)}
-                style={[styles.mode, mode === option && styles.modeActive]}
+                style={[
+                  styles.mode,
+                  {
+                    borderColor: mode === option ? palette.accent : palette.controlBorder,
+                    backgroundColor: mode === option ? palette.accentSoft : palette.surface,
+                  },
+                ]}
               >
-                <Text style={[styles.modeText, mode === option && styles.modeTextActive]}>
+                <Text style={[styles.modeText, { color: mode === option ? palette.accent : palette.ink }]}>
                   {option}
                 </Text>
               </Pressable>
@@ -110,56 +123,57 @@ export function SolverView() {
           </View>
           <Pressable
             testID="solve"
+            accessibilityRole="button"
+            accessibilityLabel="Solve"
+            accessibilityState={{ disabled: busy }}
             onPress={() => void runSolve(problem, mode)}
             disabled={busy}
-            style={styles.solve}
+            style={[styles.solve, { backgroundColor: palette.accent }]}
           >
-            <Text style={styles.solveText}>Solve</Text>
+            <Text style={[styles.solveText, { color: palette.paper }]}>Solve</Text>
           </Pressable>
         </View>
       </View>
 
       <AnswerView busy={busy} error={error} result={result} />
-      <Text style={styles.footer}>SymPy · local · free</Text>
+      <Text style={[styles.footer, { color: palette.inkSecondary }]}>SymPy · local · free</Text>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { backgroundColor: colors.background },
-  content: { maxWidth: 760, width: "100%", alignSelf: "center", padding: 20, gap: 18 },
-  editor: { gap: 10 },
+  page: {},
+  content: { maxWidth: 760, width: "100%", alignSelf: "center", padding: space[5], gap: space[4] },
+  editor: { gap: space[3] },
   input: {
     borderWidth: 1,
-    borderColor: colors.separator,
-    borderRadius: 12,
+    borderRadius: radius.md,
     borderCurve: "continuous",
-    backgroundColor: colors.surface,
-    color: colors.label,
-    padding: 14,
-    fontSize: 15,
+    padding: space[3],
+    minHeight: touch,
+    fontSize: typeSize.body,
   },
-  row: { flexDirection: "row", gap: 10, alignItems: "center" },
-  modes: { flexDirection: "row", gap: 6 },
+  row: { flexDirection: "row", gap: space[3], alignItems: "center" },
+  modes: { flexDirection: "row", gap: space[2] },
   mode: {
     borderWidth: 1,
-    borderColor: colors.separator,
-    borderRadius: 10,
+    borderRadius: radius.md,
     borderCurve: "continuous",
-    paddingVertical: 9,
-    paddingHorizontal: 12,
+    paddingVertical: space[2],
+    paddingHorizontal: space[3],
+    minHeight: touch,
+    justifyContent: "center",
   },
-  modeActive: { backgroundColor: colors.accent, borderColor: colors.accent },
-  modeText: { fontSize: 13, color: colors.label },
-  modeTextActive: { color: colors.background, fontWeight: "600" },
+  modeText: { fontSize: typeSize.chrome },
   solve: {
     marginLeft: "auto",
-    backgroundColor: colors.label,
-    borderRadius: 10,
+    borderRadius: radius.md,
     borderCurve: "continuous",
-    paddingVertical: 9,
-    paddingHorizontal: 20,
+    paddingVertical: space[2],
+    paddingHorizontal: space[5],
+    minHeight: touch,
+    justifyContent: "center",
   },
-  solveText: { color: colors.background, fontSize: 13, fontWeight: "600" },
-  footer: { fontSize: 11, color: colors.secondary, textAlign: "center" },
+  solveText: { fontSize: typeSize.chrome, fontWeight: "600" },
+  footer: { fontSize: typeSize.micro, textAlign: "center" },
 });

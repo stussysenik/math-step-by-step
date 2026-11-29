@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { colors, radius, space, touch, typeSize } from "design-system";
+import { useTheme } from "@/src/session";
 import type { Problem } from "@/src/api";
-import { colors } from "@/theme/colors";
 
 type Props = {
   problem: Problem | null;
@@ -9,27 +10,36 @@ type Props = {
 };
 
 export function DependencyChain({ problem, problems, onSelect }: Props) {
+  const palette = colors(useTheme());
   if (!problem) return null;
   const title = (id: string) => problems.find((item) => item.id === id)?.topic ?? id;
+  const chip = {
+    borderColor: palette.controlBorder,
+    backgroundColor: palette.surface,
+  };
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.heading}>Problem path</Text>
+      <Text accessibilityRole="header" style={[styles.heading, { color: palette.inkSecondary }]}>
+        Problem path
+      </Text>
       <View style={styles.row}>
         {problem.requires.map((id) => (
           <Pressable
             key={id}
             testID={`dep-${id}`}
+            accessibilityRole="button"
+            accessibilityLabel={`Previous topic: ${title(id)}`}
             onPress={() => onSelect(id)}
-            style={styles.chip}
+            style={[styles.chip, chip]}
           >
-            <Text selectable style={styles.chipText}>
+            <Text selectable style={[styles.chipText, { color: palette.ink }]}>
               ← {title(id)}
             </Text>
           </Pressable>
         ))}
-        <View testID="current-problem" style={[styles.chip, styles.current]}>
-          <Text selectable style={[styles.chipText, styles.currentText]}>
+        <View testID="current-problem" style={[styles.chip, { backgroundColor: palette.accentSoft, borderColor: palette.accent }]}>
+          <Text selectable style={[styles.chipText, { color: palette.accent, fontWeight: "600" }]}>
             {problem.topic}
           </Text>
         </View>
@@ -37,10 +47,12 @@ export function DependencyChain({ problem, problems, onSelect }: Props) {
           <Pressable
             key={id}
             testID={`dep-${id}`}
+            accessibilityRole="button"
+            accessibilityLabel={`Next topic: ${title(id)}`}
             onPress={() => onSelect(id)}
-            style={styles.chip}
+            style={[styles.chip, chip]}
           >
-            <Text selectable style={styles.chipText}>
+            <Text selectable style={[styles.chipText, { color: palette.ink }]}>
               {title(id)} →
             </Text>
           </Pressable>
@@ -51,19 +63,20 @@ export function DependencyChain({ problem, problems, onSelect }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 8 },
-  heading: { fontSize: 12, color: colors.secondary, textTransform: "uppercase", letterSpacing: 1 },
-  row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: {
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    borderCurve: "continuous",
-    borderWidth: 1,
-    borderColor: colors.separator,
-    backgroundColor: colors.background,
+  wrap: { gap: space[2] },
+  heading: {
+    fontSize: typeSize.chrome,
+    textTransform: "uppercase",
+    letterSpacing: 1,
   },
-  chipText: { fontSize: 12, color: colors.label },
-  current: { backgroundColor: colors.accent, borderColor: colors.accent },
-  currentText: { color: colors.background, fontWeight: "600" },
+  row: { flexDirection: "row", flexWrap: "wrap", gap: space[2] },
+  chip: {
+    minHeight: touch,
+    justifyContent: "center",
+    paddingVertical: space[2],
+    paddingHorizontal: space[3],
+    borderRadius: radius.md,
+    borderWidth: 1,
+  },
+  chipText: { fontSize: typeSize.chrome },
 });
