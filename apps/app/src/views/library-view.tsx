@@ -56,6 +56,7 @@ export function LibraryView() {
         <TextInput
           testID="library-filter"
           nativeID="library-filter"
+          accessibilityLabel="Find problems"
           value={text}
           onChangeText={setText}
           placeholder="Find"
@@ -71,6 +72,9 @@ export function LibraryView() {
           style={styles.topics}
           renderItem={({ item }) => (
             <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={item}
+              accessibilityState={{ selected: topic === item }}
               onPress={() => setTopic(topic === item ? null : item)}
               style={[styles.chip, { borderColor: palette.controlBorder, backgroundColor: topic === item ? palette.accentSoft : palette.surface }]}
             >
@@ -81,8 +85,14 @@ export function LibraryView() {
       )}
       {state === "loading" && <Text style={[styles.note, { color: palette.inkSecondary }]}>Loading corpus</Text>}
       {state === "error" && (
-        <Pressable testID="library-retry" onPress={() => void load()} style={styles.note}>
-          <Text style={{ color: palette.refused }}>Corpus unavailable · Retry</Text>
+        <Pressable
+          testID="library-retry"
+          accessibilityRole="button"
+          accessibilityLabel="Retry loading the corpus"
+          onPress={() => void load()}
+          style={styles.note}
+        >
+          <Text accessibilityRole="alert" style={{ color: palette.refused }}>Corpus unavailable · Retry</Text>
         </Pressable>
       )}
       {state === "empty" && <Text style={[styles.note, { color: palette.inkSecondary }]}>No problems</Text>}
@@ -96,6 +106,8 @@ export function LibraryView() {
         renderItem={({ item }) => (
           <Pressable
             testID={`problem-${item.id}`}
+            accessibilityRole="button"
+            accessibilityLabel={`${item.topic}: ${item.statement}`}
             onPress={() => open(item)}
             style={[styles.row, { borderBottomColor: palette.hairline }]}
           >
@@ -120,7 +132,7 @@ const styles = StyleSheet.create({
   page: { flex: 1, padding: space[4], gap: space[2] },
   input: { borderWidth: 1, borderRadius: 4, padding: space[3], fontSize: typeSize.body, minHeight: touch },
   topics: { flexGrow: 0, maxHeight: 48 },
-  chip: { borderWidth: 1, borderRadius: 4, paddingHorizontal: space[3], paddingVertical: space[2], marginRight: space[2] },
+  chip: { borderWidth: 1, borderRadius: 4, paddingHorizontal: space[3], minHeight: touch, justifyContent: "center", marginRight: space[2] },
   chipText: { fontSize: typeSize.chrome },
   note: { paddingVertical: space[5], fontSize: typeSize.body },
   list: { gap: 0 },

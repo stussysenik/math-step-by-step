@@ -150,3 +150,14 @@ Append-only. One dated entry per decision. Supersession is a new entry, never an
 - Evidence: `docs/mocks/2026-11-29-expo-port/` — five surfaces in light and dark, transcript, steps, deck, 390px mobile; console clean (info/log only), 390px overflow 0, no target under 44px
 - Defect server log caught: `api.annotations` and `api.deckSection` appended `&book=…` with no leading `?`, so the engine read `book` as part of the session/section path — replay proved `200` only after the fix; `withBook()` now chooses `?` or `&` from the path
 - Rejected: pushing, PR or reviewer reply — publishing stays owner-gated; this change commits locally
+
+## 2026-11-29 — accessibility and colour sweep
+- Evidence: WCAG ratios computed before editing — `inkTertiary` was 3.47:1 on light paper, 3.56:1 on light surface and 4.08:1 on dark surface; input and chip borders were 1.27–1.48:1
+- Decision: `inkTertiary` darkened to `#6a6f74` / lightened to `#94999e`; new `controlBorder` token clears 3:1 on paper, surface and accentSoft in both themes; `hairline` stays decorative only
+- Decision: deleted `apps/app/theme/colors.ts`; the four solver components now read the live `colors(useTheme())` palette, so web and native follow the same in-app choice
+- Defect browser pass caught: Expo Router's header painted `DefaultTheme.colors.background` (`rgb(242,242,242)`) over dark-theme ink at 2.07:1; a token-built `ThemeProvider` now drives background, card, text, border, primary and notification
+- Defect browser pass caught: `@expo/ui` has no `[data-theme='light']` rule, so white switch labels stayed on light paper when the OS prefers dark; the root document theme is now pinned to the in-app choice
+- Defect browser pass caught: Library topic chips were 22px tall; `minHeight: touch` brings them to 44px
+- Decision: page-scan line hotspots stay below 44px by the WCAG 2.5.8 essential exception — they mirror printed lines and larger targets select the wrong line
+- Evidence: live DOM sweep of five surfaces × two themes — unnamed controls 0, text below 4.5:1 0, non-essential sub-44px targets 0, overflow 0; `pnpm verify` exit 0, 69 tests, three strict typechecks, browser console clean
+- Evidence: commits `a1ccb45`, `eebf3a8`, `031547d`, and the shell theme fix in this change

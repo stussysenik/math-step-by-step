@@ -39,10 +39,13 @@ export function SettingsView() {
   return (
     <Host colorScheme={theme} seedColor={palette.accent} style={[styles.page, { backgroundColor: palette.paper }]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={[styles.count, { color: palette.inkSecondary }]}>{`${onCount} / ${ALL_FEATURES.length} on`}</Text>
+        <Text accessibilityLabel={`${onCount} of ${ALL_FEATURES.length} features on`} style={[styles.count, { color: palette.inkSecondary }]}>
+          {`${onCount} / ${ALL_FEATURES.length} on`}
+        </Text>
         <TextInput
           testID="settings-filter"
           nativeID="settings-filter"
+          accessibilityLabel="Filter settings"
           value={filter}
           onChangeText={setFilter}
           placeholder="Filter"
@@ -50,13 +53,29 @@ export function SettingsView() {
           style={[styles.input, { borderColor: palette.controlBorder, color: palette.ink, backgroundColor: palette.surface }]}
         />
 
-        <Text style={[styles.groupTitle, { color: palette.ink }]}>Workspace · surfaces</Text>
+        <Text accessibilityRole="header" style={[styles.groupTitle, { color: palette.ink }]}>Workspace · surfaces</Text>
         {features.order.map((id, index) => (
           <View key={id} style={[styles.surfaceRow, { borderBottomColor: palette.hairline }]}>
-            <Pressable testID={`surface-up-${id}`} onPress={() => moveSurface(id, -1)} disabled={index === 0} style={styles.mini}>
+            <Pressable
+              testID={`surface-up-${id}`}
+              accessibilityRole="button"
+              accessibilityLabel={`Move ${LABELS[id]} up`}
+              accessibilityState={{ disabled: index === 0 }}
+              onPress={() => moveSurface(id, -1)}
+              disabled={index === 0}
+              style={styles.mini}
+            >
               <Text style={{ color: palette.accent }}>↑</Text>
             </Pressable>
-            <Pressable testID={`surface-down-${id}`} onPress={() => moveSurface(id, 1)} disabled={index === features.order.length - 1} style={styles.mini}>
+            <Pressable
+              testID={`surface-down-${id}`}
+              accessibilityRole="button"
+              accessibilityLabel={`Move ${LABELS[id]} down`}
+              accessibilityState={{ disabled: index === features.order.length - 1 }}
+              onPress={() => moveSurface(id, 1)}
+              disabled={index === features.order.length - 1}
+              style={styles.mini}
+            >
               <Text style={{ color: palette.accent }}>↓</Text>
             </Pressable>
             <Text style={[styles.surfaceName, { color: palette.ink }]}>{LABELS[id]}</Text>
@@ -72,7 +91,9 @@ export function SettingsView() {
 
         {groups.map((section) => (
           <View key={section.title} style={styles.group}>
-            <Text style={[styles.groupTitle, { color: palette.ink }]}>{`${section.title} (${section.items.length})`}</Text>
+            <Text accessibilityRole="header" style={[styles.groupTitle, { color: palette.ink }]}>
+              {`${section.title} (${section.items.length})`}
+            </Text>
             {section.items.map((item) => (
               <View key={item.id} style={styles.switchRow}>
                 <Switch
@@ -88,10 +109,22 @@ export function SettingsView() {
         ))}
 
         <View style={styles.footer}>
-          <Pressable testID="restore-defaults" onPress={resetAll} style={styles.button}>
+          <Pressable
+            testID="restore-defaults"
+            accessibilityRole="button"
+            accessibilityLabel="Restore defaults"
+            onPress={resetAll}
+            style={styles.button}
+          >
             <Text style={[styles.buttonText, { color: palette.accent }]}>Restore defaults</Text>
           </Pressable>
-          <Pressable testID="settings-done" onPress={() => router.back()} style={[styles.button, { backgroundColor: palette.accent }]}>
+          <Pressable
+            testID="settings-done"
+            accessibilityRole="button"
+            accessibilityLabel="Done"
+            onPress={() => router.back()}
+            style={[styles.button, { backgroundColor: palette.accent }]}
+          >
             <Text style={[styles.buttonText, { color: palette.paper }]}>Done</Text>
           </Pressable>
         </View>

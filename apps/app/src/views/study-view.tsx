@@ -16,22 +16,24 @@ export function StudyView() {
       <View style={styles.row}>
         <Pressable
           testID="review"
+          accessibilityRole="button"
+          accessibilityLabel="Start a new session"
           onPress={() => { void resetSession(); setTrace("New session"); }}
           style={[styles.button, { backgroundColor: palette.accent }]}
         >
           <Text style={[styles.buttonText, { color: palette.paper }]}>Review</Text>
         </Pressable>
         <Link href="/reader" asChild>
-          <Pressable testID="next-page" style={styles.button}>
+          <Pressable testID="next-page" accessibilityRole="button" accessibilityLabel="Next page" style={styles.button}>
             <Text style={[styles.buttonText, { color: palette.accent }]}>Next page</Text>
           </Pressable>
         </Link>
         <Text style={[styles.meta, { color: palette.inkTertiary }]}>{session}</Text>
       </View>
-      {trace ? <Text style={[styles.meta, { color: palette.inkSecondary }]}>{trace}</Text> : null}
-      <Text style={[styles.heading, { color: palette.ink }]}>Progress</Text>
+      {trace ? <Text accessibilityLiveRegion="polite" style={[styles.meta, { color: palette.inkSecondary }]}>{trace}</Text> : null}
+      <Text accessibilityRole="header" style={[styles.heading, { color: palette.ink }]}>Progress</Text>
       <ProgressPanel theme={theme} />
-      <Text style={[styles.heading, { color: palette.ink }]}>Tutor</Text>
+      <Text accessibilityRole="header" style={[styles.heading, { color: palette.ink }]}>Tutor</Text>
       <TutorPanel theme={theme} />
     </ScrollView>
   );

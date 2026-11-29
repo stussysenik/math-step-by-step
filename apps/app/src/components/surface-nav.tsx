@@ -29,6 +29,8 @@ export function SurfaceNav() {
         <Link key={id} href={ROUTES[id]} asChild>
           <Pressable
             testID={`nav-${id}`}
+            accessibilityLabel={LABELS[id]}
+            accessibilityState={{ selected: path === ROUTES[id] }}
             style={StyleSheet.flatten([styles.tab, path === ROUTES[id] && { borderBottomColor: palette.accent }])}
           >
             <Text style={[styles.label, { color: path === ROUTES[id] ? palette.accent : palette.inkSecondary }]}>

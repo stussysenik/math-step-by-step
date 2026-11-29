@@ -20,6 +20,7 @@ the owner's words.
 - Gate: `pnpm verify` green — 69 Python tests, three strict typechecks; browser console clean
 - Visual proof: `docs/mocks/2026-11-29-expo-port/` — five surfaces in light and dark, transcript, steps, deck, 390px mobile
 - `~/Desktop/math-step-by-step-vue` is read-only from now on; this repo is canonical
+- Accessibility sweep: five surfaces × two themes — 0 unnamed controls, 0 text below 4.5:1, 0 overflow, 0 non-essential sub-44px targets
 
 ## Tasks
 - [x] 2026-11-27 — Foundation docs and git init — commit `7d36b72`
@@ -46,4 +47,7 @@ the owner's words.
 - [x] 2026-11-29 — done — Solver split and library surface — commits `d043563`, `47d8364`
 - [x] 2026-11-29 — done — Reader, transcript, ask/locate/steps/decks — commit `ce3e02e`
 - [x] 2026-11-29 — done — Calm nav, theme, mobile, control board — live proof above
-- [ ] 2026-11-29 — active — Close boundary: docs sync, final gate, local commit only
+- [x] 2026-11-29 — done — Close boundary: docs sync, final gate, local commit `1bbb1b5`
+- [x] 2026-11-29 — done — AA contrast tokens and single live theme — commits `a1ccb45`, `eebf3a8`
+- [x] 2026-11-29 — done — Labels, roles and states on every control — commit `031547d`
+- [x] 2026-11-29 — done — Router theme pin, document-theme pin, refreshed visual proof

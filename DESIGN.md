@@ -29,6 +29,11 @@ approved on 2026-11-29. Light is the base; dark is a variant proved against it.
 - Every ink token clears 4.5:1 on paper, surface and accentSoft in both themes;
   `hairline` is decorative only, `controlBorder` clears 3:1 for input and chip
   outlines. Verify with the WCAG ratio script before editing a value.
+- Every interactive target is at least 44px except the page-scan line hotspots:
+  they mirror printed lines and oversizing them selects the wrong line (WCAG
+  2.5.8 essential exception).
+- The router header and `@expo/ui` controls take their colours from these tokens,
+  not from library defaults — the OS colour scheme never overrides the choice.
 
 ## Calm direction
 

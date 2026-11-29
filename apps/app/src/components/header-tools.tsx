@@ -10,12 +10,24 @@ export function HeaderTools() {
 
   return (
     <View style={styles.row}>
-      <Pressable testID="theme-toggle" onPress={() => void setTheme(next)} style={styles.button}>
+      <Pressable
+        testID="theme-toggle"
+        accessibilityRole="button"
+        accessibilityLabel={`Theme: ${theme}`}
+        onPress={() => void setTheme(next)}
+        style={styles.button}
+      >
         <Text style={[styles.label, { color: palette.inkSecondary }]}>
           {theme === "light" ? "Light" : "Dark"}
         </Text>
       </Pressable>
-      <Pressable testID="settings" onPress={() => router.push("/settings")} style={styles.button}>
+      <Pressable
+        testID="settings"
+        accessibilityRole="button"
+        accessibilityLabel="Settings"
+        onPress={() => router.push("/settings")}
+        style={styles.button}
+      >
         <Text style={[styles.label, { color: palette.inkSecondary }]}>⚙ Settings</Text>
       </Pressable>
     </View>
