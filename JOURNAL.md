@@ -185,3 +185,10 @@ Append-only. One dated entry per decision. Supersession is a new entry, never an
 - Decision: page-scan line hotspots stay below 44px by the WCAG 2.5.8 essential exception — they mirror printed lines and larger targets select the wrong line
 - Evidence: live DOM sweep of five surfaces × two themes — unnamed controls 0, text below 4.5:1 0, non-essential sub-44px targets 0, overflow 0; `pnpm verify` exit 0, 69 tests, three strict typechecks, browser console clean
 - Evidence: commits `a1ccb45`, `eebf3a8`, `031547d`, and the shell theme fix in this change
+
+## 2026-11-29 — published the port
+- Owner ask: push everything to the remote and document it in markdown
+- Defect: first push rejected — remote held two 2026-11-27 DevTools doc commits (`84982fd`, `8fabfa1`) absent locally
+- Decision: merged `origin/main` instead of rebasing — rebasing would rewrite the 13 SHAs the ledger cites; the `JOURNAL.md` conflict was resolved chronologically, keeping both sides
+- Evidence: `pnpm verify` exit 0 after the merge; `git push origin main` accepted `8fabfa1..4a13d47`; `git ls-remote origin refs/heads/main` re-read `4a13d47`, equal to local `HEAD`
+- Outcome: 14 commits published to `origin/main` — the eight port phases, the accessibility sweep, and the DevTools docs merge; no PR or reviewer reply
