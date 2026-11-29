@@ -26,6 +26,9 @@ approved on 2026-11-29. Light is the base; dark is a variant proved against it.
 - Leading `16 / 16 / 20 / 28 / 36` lands on the 4px baseline
 - Monochrome carries the surface; one muted cool accent marks interaction;
   colour marks state only (`verified`, `refused`)
+- Every ink token clears 4.5:1 on paper, surface and accentSoft in both themes;
+  `hairline` is decorative only, `controlBorder` clears 3:1 for input and chip
+  outlines. Verify with the WCAG ratio script before editing a value.
 
 ## Calm direction
 

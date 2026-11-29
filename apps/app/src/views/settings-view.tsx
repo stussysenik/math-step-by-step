@@ -47,7 +47,7 @@ export function SettingsView() {
           onChangeText={setFilter}
           placeholder="Filter"
           placeholderTextColor={palette.inkTertiary}
-          style={[styles.input, { borderColor: palette.hairline, color: palette.ink, backgroundColor: palette.surface }]}
+          style={[styles.input, { borderColor: palette.controlBorder, color: palette.ink, backgroundColor: palette.surface }]}
         />
 
         <Text style={[styles.groupTitle, { color: palette.ink }]}>Workspace · surfaces</Text>

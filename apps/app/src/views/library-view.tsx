@@ -60,7 +60,7 @@ export function LibraryView() {
           onChangeText={setText}
           placeholder="Find"
           placeholderTextColor={palette.inkTertiary}
-          style={[styles.input, { borderColor: palette.hairline, color: palette.ink, backgroundColor: palette.surface }]}
+          style={[styles.input, { borderColor: palette.controlBorder, color: palette.ink, backgroundColor: palette.surface }]}
         />
       )}
       {showTopics && topics.length > 0 && (
@@ -72,7 +72,7 @@ export function LibraryView() {
           renderItem={({ item }) => (
             <Pressable
               onPress={() => setTopic(topic === item ? null : item)}
-              style={[styles.chip, { borderColor: palette.hairline, backgroundColor: topic === item ? palette.accentSoft : palette.surface }]}
+              style={[styles.chip, { borderColor: palette.controlBorder, backgroundColor: topic === item ? palette.accentSoft : palette.surface }]}
             >
               <Text style={[styles.chipText, { color: topic === item ? palette.accent : palette.inkSecondary }]}>{item}</Text>
             </Pressable>

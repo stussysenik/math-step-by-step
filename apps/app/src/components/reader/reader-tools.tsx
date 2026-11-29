@@ -35,7 +35,7 @@ export function LocateBar({ theme, book, onHit }: {
           onChangeText={setText}
           placeholder="p 42 · §1.3 · (6) · text"
           placeholderTextColor={palette.inkTertiary}
-          style={[styles.input, { borderColor: palette.hairline, color: palette.ink, backgroundColor: palette.surface }]}
+          style={[styles.input, { borderColor: palette.controlBorder, color: palette.ink, backgroundColor: palette.surface }]}
         />
         <Pressable testID="locate-run" onPress={() => void run()} style={[styles.button, { backgroundColor: palette.accent }]}>
           <Text style={[styles.buttonText, { color: palette.paper }]}>Find</Text>
@@ -100,7 +100,7 @@ export function AskComposer({ quote, theme, onSolved }: {
         onChangeText={setText}
         placeholder="Ask about this line"
         placeholderTextColor={palette.inkTertiary}
-        style={[styles.input, { borderColor: palette.hairline, color: palette.ink, backgroundColor: palette.surface }]}
+        style={[styles.input, { borderColor: palette.controlBorder, color: palette.ink, backgroundColor: palette.surface }]}
       />
       <View style={styles.row}>
         {MODES.map((option) => (
@@ -108,7 +108,7 @@ export function AskComposer({ quote, theme, onSolved }: {
             key={option}
             testID={`ask-mode-${option}`}
             onPress={() => setMode(option)}
-            style={[styles.chip, { borderColor: palette.hairline, backgroundColor: mode === option ? palette.accentSoft : palette.surface }]}
+            style={[styles.chip, { borderColor: palette.controlBorder, backgroundColor: mode === option ? palette.accentSoft : palette.surface }]}
           >
             <Text style={[styles.chipText, { color: mode === option ? palette.accent : palette.inkSecondary }]}>{option}</Text>
           </Pressable>

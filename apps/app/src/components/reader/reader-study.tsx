@@ -80,7 +80,7 @@ export function StudyPanel({ section, book, page }: { section: string | null; bo
             onChangeText={setAnswer}
             placeholder="Your answer"
             placeholderTextColor={palette.inkTertiary}
-            style={[styles.input, { borderColor: palette.hairline, color: palette.ink, backgroundColor: palette.surface }]}
+            style={[styles.input, { borderColor: palette.controlBorder, color: palette.ink, backgroundColor: palette.surface }]}
           />
           <Pressable testID="check-answer" onPress={() => void check()} style={[styles.button, { backgroundColor: palette.accent }]}>
             <Text style={[styles.buttonText, { color: palette.paper }]}>Check</Text>
@@ -201,7 +201,7 @@ export function AnnotationList({ items, theme, onDelete }: {
             onEndEditing={() => track({ verb: "note_edit", page: item.page ?? undefined, section: item.section ?? undefined, object: item.id, payload: { note: notes[item.id] ?? item.note } })}
             placeholder="Note"
             placeholderTextColor={palette.inkTertiary}
-            style={[styles.input, { borderColor: palette.hairline, color: palette.ink, backgroundColor: palette.surface }]}
+            style={[styles.input, { borderColor: palette.controlBorder, color: palette.ink, backgroundColor: palette.surface }]}
           />
           <Pressable testID={`delete-${item.id}`} onPress={() => onDelete(item.id)} style={styles.button}>
             <Text style={[styles.buttonText, { color: palette.refused }]}>Delete</Text>

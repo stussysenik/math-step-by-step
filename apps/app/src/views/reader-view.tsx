@@ -155,7 +155,7 @@ export function ReaderView() {
               <Pressable
                 testID={`book-${item.id}`}
                 onPress={() => openBook(item.id)}
-                style={[styles.chip, { borderColor: palette.hairline, backgroundColor: book === item.id ? palette.accentSoft : palette.surface }]}
+                style={[styles.chip, { borderColor: palette.controlBorder, backgroundColor: book === item.id ? palette.accentSoft : palette.surface }]}
               >
                 <Text style={[styles.chipText, { color: book === item.id ? palette.accent : palette.inkSecondary }]}>{item.title}</Text>
               </Pressable>
@@ -173,7 +173,7 @@ export function ReaderView() {
                 <Pressable
                   testID={`toc-${item.id}`}
                   onPress={() => { gotoPage(item.start); track({ verb: "toc_jump", page: item.start, section: item.id }); }}
-                  style={[styles.chip, { borderColor: palette.hairline, backgroundColor: entry?.id === item.id ? palette.accentSoft : palette.surface }]}
+                  style={[styles.chip, { borderColor: palette.controlBorder, backgroundColor: entry?.id === item.id ? palette.accentSoft : palette.surface }]}
                 >
                   <Text style={[styles.chipText, { color: entry?.id === item.id ? palette.accent : palette.inkSecondary }]}>{item.title}</Text>
                 </Pressable>
@@ -190,7 +190,7 @@ export function ReaderView() {
             onSubmitEditing={() => void search()}
             placeholder="Find"
             placeholderTextColor={palette.inkTertiary}
-            style={[styles.input, { borderColor: palette.hairline, color: palette.ink, backgroundColor: palette.surface }]}
+            style={[styles.input, { borderColor: palette.controlBorder, color: palette.ink, backgroundColor: palette.surface }]}
           />
           <Pressable testID="reader-pager-prev" onPress={() => gotoPage(page - 1)} style={styles.button}>
             <Text style={[styles.buttonText, { color: palette.accent }]}>Prev</Text>
@@ -227,7 +227,7 @@ export function ReaderView() {
             <Pressable
               testID={`tab-${item.toLowerCase()}`}
               onPress={() => item === "Deck" ? void openDeck() : setTab(item)}
-              style={[styles.chip, { borderColor: palette.hairline, backgroundColor: tab === item ? palette.accentSoft : palette.surface }]}
+              style={[styles.chip, { borderColor: palette.controlBorder, backgroundColor: tab === item ? palette.accentSoft : palette.surface }]}
             >
               <Text style={[styles.chipText, { color: tab === item ? palette.accent : palette.inkSecondary }]}>{item}</Text>
             </Pressable>
