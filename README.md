@@ -5,6 +5,8 @@ per request, in `clearest` or `fastest` mode, with a proof badge and an exact st
 
 Read first: `THESIS.md` (why), `SCOPE.md` (what ships), `docs/BRIEF.md` (owner's words).
 
+For browser DevTools and React Native DevTools in Expo Go, follow `docs/devtools-setup.md`.
+
 ## Layout
 
 ```

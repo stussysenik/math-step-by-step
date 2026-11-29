@@ -11,6 +11,7 @@ the owner's words.
 - Book reader, verified solver, tutor prompts, and learner log are one study surface
 - Local working copy: 1283 pages at 150 DPI, 223 TOC entries, 155 MB, outside the repo
 - Plan: `docs/design-reader.md`; state transfer: `docs/HANDOFF.md`
+- DevTools runbook: `docs/devtools-setup.md`; native proof: `docs/screenshots/rn-devtools-connected.png`
 - Gate: `pnpm verify` green — 68 Python tests, strict TypeScript clean
 - Next: linear-algebra adapter behind `claims.py`; then the license-gated corpus
 - Constraint: OCW terms are non-commercial; paid distribution needs separate permission
