@@ -70,6 +70,7 @@ def _describe(folder: Path, source: str, book_id: str) -> dict | None:
         "id": book_id,
         "title": title,
         "page_count": int(data.get("page_count") or 0),
+        "section_count": len(data.get("toc") or []),
         "source": source,
     }
 
@@ -152,6 +153,7 @@ def forge(data: bytes, name: str, dpi: int = 150) -> dict:
             json.dumps(index, ensure_ascii=False), encoding="utf-8"
         )
         rendered = bookforge.render_pages(doc, target, dpi, 1, doc.page_count)
+        bookforge.build_lines(doc, target)
     finally:
         temp_path.unlink(missing_ok=True)
 
