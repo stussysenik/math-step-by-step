@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@expo/metro-runtime": "~57.0.2",
+    "@expo/ui": "~57.0.26",
     "expo": "^57.0.1",
     "expo-clipboard": "~57.0.2",
     "expo-router": "~57.0.2",
