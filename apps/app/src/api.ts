@@ -37,8 +37,8 @@ const jsonPost = <T>(path: string, body: unknown): Promise<T> =>
     body: JSON.stringify(body),
   });
 
-const query = (name: string, value?: string | null): string =>
-  value ? `&${name}=${encodeURIComponent(value)}` : "";
+const withBook = (path: string, book?: string | null): string =>
+  book ? `${path}${path.includes("?") ? "&" : "?"}book=${encodeURIComponent(book)}` : path;
 
 export const api = {
   solve: (problem: string, mode: Mode) =>
@@ -72,7 +72,7 @@ export const api = {
 
   bookSearch: (text: string, book?: string) =>
     request<{ items: SearchHit[] }>(
-      `/book/search?q=${encodeURIComponent(text)}${query("book", book)}`,
+      withBook(`/book/search?q=${encodeURIComponent(text)}`, book),
     ),
 
   bookLines: (page: number, book?: string) =>
@@ -82,14 +82,14 @@ export const api = {
 
   locate: (text: string, book?: string) =>
     request<LocateResponse>(
-      `/book/locate?q=${encodeURIComponent(text)}${query("book", book)}`,
+      withBook(`/book/locate?q=${encodeURIComponent(text)}`, book),
     ),
 
   deckCoverage: (book?: string) =>
     request<{ sections: DeckCoverage[] }>(`/book/steps${book ? `?book=${encodeURIComponent(book)}` : ""}`),
 
   deckSection: (section: string, book?: string) =>
-    request<DeckSection>(`/book/steps/${encodeURIComponent(section)}${query("book", book)}`),
+    request<DeckSection>(withBook(`/book/steps/${encodeURIComponent(section)}`, book)),
 
   deckBuild: (book?: string, section?: string) =>
     jsonPost<DeckBuild>("/book/steps/build", {
@@ -110,6 +110,6 @@ export const api = {
 
   annotations: (session: string, book?: string) =>
     request<{ items: Annotation[] }>(
-      `/annotations/${encodeURIComponent(session)}${query("book", book)}`,
+      withBook(`/annotations/${encodeURIComponent(session)}`, book),
     ),
 };

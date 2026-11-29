@@ -148,4 +148,5 @@ Append-only. One dated entry per decision. Supersession is a new entry, never an
 - Defect interaction pass caught: `expo-secure-store` has no web implementation, so toggles threw `setValueWithKeyAsync is not a function`; added a typed `src/lib/storage.ts` boundary — keychain on native, localStorage on web
 - Decision: `Settings` is one modal route with 96 real switches, three locked invariants, surface reorder/hide and Restore defaults; hiding Library removed `Find` from the nav and Restore defaults brought it back
 - Evidence: `docs/mocks/2026-11-29-expo-port/` — five surfaces in light and dark, transcript, steps, deck, 390px mobile; console clean (info/log only), 390px overflow 0, no target under 44px
+- Defect server log caught: `api.annotations` and `api.deckSection` appended `&book=…` with no leading `?`, so the engine read `book` as part of the session/section path — replay proved `200` only after the fix; `withBook()` now chooses `?` or `&` from the path
 - Rejected: pushing, PR or reviewer reply — publishing stays owner-gated; this change commits locally
