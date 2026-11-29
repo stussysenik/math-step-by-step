@@ -61,7 +61,13 @@ export function StudyPanel({ section, book, page }: { section: string | null; bo
         keyExtractor={(item) => item.id}
         style={styles.list}
         renderItem={({ item }) => (
-          <Pressable testID={`study-${item.id}`} onPress={() => void solve(item)} style={[styles.row, { borderBottomColor: palette.hairline }]}>
+          <Pressable
+            testID={`study-${item.id}`}
+            accessibilityRole="button"
+            accessibilityLabel={`Solve ${item.statement}`}
+            onPress={() => void solve(item)}
+            style={[styles.row, { borderBottomColor: palette.hairline }]}
+          >
             <Text style={[styles.body, { color: palette.ink }]}>{item.statement}</Text>
             <Text style={[styles.meta, { color: palette.inkSecondary }]}>{item.topic}</Text>
           </Pressable>
@@ -76,23 +82,37 @@ export function StudyPanel({ section, book, page }: { section: string | null; bo
           <TextInput
             testID="own-answer"
             nativeID="own-answer"
+            accessibilityLabel="Your answer"
             value={answer}
             onChangeText={setAnswer}
             placeholder="Your answer"
             placeholderTextColor={palette.inkTertiary}
             style={[styles.input, { borderColor: palette.controlBorder, color: palette.ink, backgroundColor: palette.surface }]}
           />
-          <Pressable testID="check-answer" onPress={() => void check()} style={[styles.button, { backgroundColor: palette.accent }]}>
+          <Pressable
+            testID="check-answer"
+            accessibilityRole="button"
+            accessibilityLabel="Check answer"
+            onPress={() => void check()}
+            style={[styles.button, { backgroundColor: palette.accent }]}
+          >
             <Text style={[styles.buttonText, { color: palette.paper }]}>Check</Text>
           </Pressable>
           {grade && (
-            <Text style={[styles.body, { color: grade.correct ? palette.verified : palette.refused }]}>
+            <Text
+              accessibilityLiveRegion="polite"
+              style={[styles.body, { color: grade.correct ? palette.verified : palette.refused }]}
+            >
               {grade.correct ? "Correct" : grade.reason ?? "Not correct"}
             </Text>
           )}
         </View>
       )}
-      {error && <Text style={[styles.note, { color: palette.refused }]}>{error}</Text>}
+      {error && (
+        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.note, { color: palette.refused }]}>
+          {error}
+        </Text>
+      )}
     </View>
   );
 }
@@ -116,6 +136,8 @@ export function TutorPanel({ theme }: { theme: Theme }) {
           <Text style={[styles.meta, { color: palette.inkSecondary }]}>{prompt.blurb}</Text>
           <Pressable
             testID={`copy-prompt-${prompt.id}`}
+            accessibilityRole="button"
+            accessibilityLabel={`Copy prompt ${prompt.name}`}
             onPress={() => {
               void Clipboard.setStringAsync(prompt.system);
               setCopied(prompt.name);
@@ -169,10 +191,16 @@ export function ProgressPanel({ theme }: { theme: Theme }) {
           {state.weak_pages.map((weak) => (
             <Text key={weak.page} style={[styles.meta, { color: palette.refused }]}>{`p ${weak.page} · ${weak.reason}`}</Text>
           ))}
-          <Pressable testID="copy-packet" onPress={() => {
-            if (context) void Clipboard.setStringAsync(context.text);
-            setCopied(true);
-          }} style={styles.button}>
+          <Pressable
+            testID="copy-packet"
+            accessibilityRole="button"
+            accessibilityLabel="Copy learner packet"
+            onPress={() => {
+              if (context) void Clipboard.setStringAsync(context.text);
+              setCopied(true);
+            }}
+            style={styles.button}
+          >
             <Text style={[styles.buttonText, { color: palette.accent }]}>{copied ? "Copied" : "Copy packet"}</Text>
           </Pressable>
         </>
@@ -196,6 +224,7 @@ export function AnnotationList({ items, theme, onDelete }: {
           <TextInput
             testID={`note-${item.id}`}
             nativeID={`note-${item.id}`}
+            accessibilityLabel={`Note on page ${item.page ?? "?"}`}
             value={notes[item.id] ?? item.note}
             onChangeText={(text) => setNotes((current) => ({ ...current, [item.id]: text }))}
             onEndEditing={() => track({ verb: "note_edit", page: item.page ?? undefined, section: item.section ?? undefined, object: item.id, payload: { note: notes[item.id] ?? item.note } })}
@@ -203,7 +232,13 @@ export function AnnotationList({ items, theme, onDelete }: {
             placeholderTextColor={palette.inkTertiary}
             style={[styles.input, { borderColor: palette.controlBorder, color: palette.ink, backgroundColor: palette.surface }]}
           />
-          <Pressable testID={`delete-${item.id}`} onPress={() => onDelete(item.id)} style={styles.button}>
+          <Pressable
+            testID={`delete-${item.id}`}
+            accessibilityRole="button"
+            accessibilityLabel={`Delete spot on page ${item.page ?? "?"}`}
+            onPress={() => onDelete(item.id)}
+            style={styles.button}
+          >
             <Text style={[styles.buttonText, { color: palette.refused }]}>Delete</Text>
           </Pressable>
         </View>

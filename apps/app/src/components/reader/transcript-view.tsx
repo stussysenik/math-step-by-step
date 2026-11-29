@@ -42,8 +42,19 @@ export function TranscriptView({ lines, notes, page, sectionNumber, theme, avail
         <Text style={[styles.count, { color: palette.inkSecondary }]}>
           {`SOURCE ${transcript.sourceCount} · NOTE ${transcript.noteCount}`}
         </Text>
-        <Pressable testID="copy-transcript" onPress={() => void copy()} style={styles.copy}>
-          <Text style={[styles.copyText, { color: palette.accent }]}>{copied ? "Copied" : "Copy transcript"}</Text>
+        <Pressable
+          testID="copy-transcript"
+          accessibilityRole="button"
+          accessibilityLabel="Copy transcript"
+          onPress={() => void copy()}
+          style={styles.copy}
+        >
+          <Text
+            accessibilityLiveRegion="polite"
+            style={[styles.copyText, { color: palette.accent }]}
+          >
+            {copied ? "Copied" : "Copy transcript"}
+          </Text>
         </Pressable>
       </View>
       <ScrollView style={styles.stream}>
@@ -73,6 +84,7 @@ export function TranscriptView({ lines, notes, page, sectionNumber, theme, avail
                 <Pressable
                   testID={`show-${entry.id}`}
                   onPress={() => onShow(entry)}
+                  accessibilityRole="button"
                   accessibilityLabel="Show on page"
                   style={styles.show}
                 >

@@ -31,17 +31,28 @@ export function LocateBar({ theme, book, onHit }: {
         <TextInput
           testID="locate-input"
           nativeID="locate-input"
+          accessibilityLabel="Locate in book"
           value={text}
           onChangeText={setText}
           placeholder="p 42 · §1.3 · (6) · text"
           placeholderTextColor={palette.inkTertiary}
           style={[styles.input, { borderColor: palette.controlBorder, color: palette.ink, backgroundColor: palette.surface }]}
         />
-        <Pressable testID="locate-run" onPress={() => void run()} style={[styles.button, { backgroundColor: palette.accent }]}>
+        <Pressable
+          testID="locate-run"
+          accessibilityRole="button"
+          accessibilityLabel="Locate"
+          onPress={() => void run()}
+          style={[styles.button, { backgroundColor: palette.accent }]}
+        >
           <Text style={[styles.buttonText, { color: palette.paper }]}>Find</Text>
         </Pressable>
       </View>
-      {error && <Text style={[styles.note, { color: palette.refused }]}>{error}</Text>}
+      {error && (
+        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.note, { color: palette.refused }]}>
+          {error}
+        </Text>
+      )}
       {result && result.hits.length === 0 && (
         <Text style={[styles.note, { color: palette.inkSecondary }]}>No hit</Text>
       )}
@@ -53,6 +64,8 @@ export function LocateBar({ theme, book, onHit }: {
           renderItem={({ item }) => (
             <Pressable
               testID={`locate-${item.page}`}
+              accessibilityRole="button"
+              accessibilityLabel={`Open page ${item.page}`}
               onPress={() => onHit(item.page, item.line?.id)}
               style={[styles.hit, { borderBottomColor: palette.hairline }]}
             >
@@ -96,6 +109,7 @@ export function AskComposer({ quote, theme, onSolved }: {
       <TextInput
         testID="ask-input"
         nativeID="ask-input"
+        accessibilityLabel="Ask about this line"
         value={text}
         onChangeText={setText}
         placeholder="Ask about this line"
@@ -107,17 +121,34 @@ export function AskComposer({ quote, theme, onSolved }: {
           <Pressable
             key={option}
             testID={`ask-mode-${option}`}
+            accessibilityRole="button"
+            accessibilityLabel={option}
+            accessibilityState={{ selected: mode === option }}
             onPress={() => setMode(option)}
             style={[styles.chip, { borderColor: palette.controlBorder, backgroundColor: mode === option ? palette.accentSoft : palette.surface }]}
           >
             <Text style={[styles.chipText, { color: mode === option ? palette.accent : palette.inkSecondary }]}>{option}</Text>
           </Pressable>
         ))}
-        <Pressable testID="ask-run" onPress={() => void ask()} disabled={busy} style={[styles.button, { backgroundColor: palette.accent }]}>
-          <Text style={[styles.buttonText, { color: palette.paper }]}>{busy ? "Busy" : "Ask"}</Text>
+        <Pressable
+          testID="ask-run"
+          accessibilityRole="button"
+          accessibilityLabel="Ask"
+          accessibilityState={{ disabled: busy }}
+          onPress={() => void ask()}
+          disabled={busy}
+          style={[styles.button, { backgroundColor: palette.accent }]}
+        >
+          <Text accessibilityLiveRegion="polite" style={[styles.buttonText, { color: palette.paper }]}>
+            {busy ? "Busy" : "Ask"}
+          </Text>
         </Pressable>
       </View>
-      {error && <Text style={[styles.note, { color: palette.refused }]}>{error}</Text>}
+      {error && (
+        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.note, { color: palette.refused }]}>
+          {error}
+        </Text>
+      )}
     </View>
   );
 }
@@ -131,17 +162,35 @@ export function StepPlayer({ steps, theme, onShowAll }: {
   const step = steps[Math.min(index, steps.length - 1)]!;
   return (
     <View style={styles.block}>
-      <Text style={[styles.count, { color: palette.inkSecondary }]}>{`${index + 1}/${steps.length}`}</Text>
+      <Text accessibilityLabel={`Step ${index + 1} of ${steps.length}`} style={[styles.count, { color: palette.inkSecondary }]}>
+        {`${index + 1}/${steps.length}`}
+      </Text>
       <Text style={[styles.stepClaim, { color: palette.ink }]}>{step.claim}</Text>
       <Text style={[styles.meta, { color: palette.accent }]}>{`${step.tool} · ${step.check}`}</Text>
       <View style={styles.row}>
-        <Pressable testID="step-prev" onPress={() => setIndex(Math.max(0, index - 1))} style={styles.button}>
+        <Pressable
+          testID="step-prev"
+          accessibilityRole="button"
+          accessibilityLabel="Previous step"
+          accessibilityState={{ disabled: index === 0 }}
+          disabled={index === 0}
+          onPress={() => setIndex(Math.max(0, index - 1))}
+          style={styles.button}
+        >
           <Text style={[styles.buttonText, { color: palette.accent }]}>Prev</Text>
         </Pressable>
-        <Pressable testID="step-next" onPress={() => setIndex(Math.min(steps.length - 1, index + 1))} style={styles.button}>
+        <Pressable
+          testID="step-next"
+          accessibilityRole="button"
+          accessibilityLabel="Next step"
+          accessibilityState={{ disabled: index === steps.length - 1 }}
+          disabled={index === steps.length - 1}
+          onPress={() => setIndex(Math.min(steps.length - 1, index + 1))}
+          style={styles.button}
+        >
           <Text style={[styles.buttonText, { color: palette.accent }]}>Next</Text>
         </Pressable>
-        <Pressable testID="step-all" onPress={onShowAll} style={styles.button}>
+        <Pressable testID="step-all" accessibilityRole="button" accessibilityLabel="Show all steps" onPress={onShowAll} style={styles.button}>
           <Text style={[styles.buttonText, { color: palette.accent }]}>Show all</Text>
         </Pressable>
       </View>
@@ -200,10 +249,18 @@ export function DeckPanel({ theme, book, coverage }: {
 
   return (
     <View style={styles.block}>
-      <Pressable testID="deck-build" onPress={() => void build()} disabled={busy} style={styles.button}>
+      <Pressable
+        testID="deck-build"
+        accessibilityRole="button"
+        accessibilityLabel="Build book"
+        accessibilityState={{ disabled: busy }}
+        onPress={() => void build()}
+        disabled={busy}
+        style={[styles.button, busy && styles.disabled]}
+      >
         <Text style={[styles.buttonText, { color: palette.accent }]}>Build book</Text>
       </Pressable>
-      {trace ? <Text style={[styles.meta, { color: palette.inkSecondary }]}>{trace}</Text> : null}
+      {trace ? <Text accessibilityLiveRegion="polite" style={[styles.meta, { color: palette.inkSecondary }]}>{trace}</Text> : null}
       <FlatList
         data={coverage}
         keyExtractor={(item) => item.id}
@@ -211,6 +268,9 @@ export function DeckPanel({ theme, book, coverage }: {
         renderItem={({ item }) => (
           <Pressable
             testID={`section-${item.id}`}
+            accessibilityRole="button"
+            accessibilityLabel={item.title}
+            accessibilityState={{ selected: section === item.id }}
             onPress={() => void open(item.id)}
             style={[styles.hit, { borderBottomColor: palette.hairline, backgroundColor: section === item.id ? palette.accentSoft : "transparent" }]}
           >
@@ -244,6 +304,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: space[2], flexWrap: "wrap" },
   input: { flex: 1, minWidth: 160, borderWidth: 1, borderRadius: 4, paddingHorizontal: space[3], minHeight: touch, fontSize: typeSize.body },
   button: { minHeight: touch, justifyContent: "center", paddingHorizontal: space[3], borderRadius: 4 },
+  disabled: { opacity: 0.45 },
   buttonText: { fontSize: typeSize.chrome, fontWeight: "600" },
   chip: { borderWidth: 1, borderRadius: 4, paddingHorizontal: space[3], justifyContent: "center", minHeight: touch },
   chipText: { fontSize: typeSize.chrome },

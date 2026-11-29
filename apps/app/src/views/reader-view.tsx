@@ -154,6 +154,9 @@ export function ReaderView() {
             renderItem={({ item }) => (
               <Pressable
                 testID={`book-${item.id}`}
+                accessibilityRole="button"
+                accessibilityLabel={item.title}
+                accessibilityState={{ selected: book === item.id }}
                 onPress={() => openBook(item.id)}
                 style={[styles.chip, { borderColor: palette.controlBorder, backgroundColor: book === item.id ? palette.accentSoft : palette.surface }]}
               >
@@ -172,6 +175,9 @@ export function ReaderView() {
               renderItem={({ item }) => (
                 <Pressable
                   testID={`toc-${item.id}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={item.title}
+                  accessibilityState={{ selected: entry?.id === item.id }}
                   onPress={() => { gotoPage(item.start); track({ verb: "toc_jump", page: item.start, section: item.id }); }}
                   style={[styles.chip, { borderColor: palette.controlBorder, backgroundColor: entry?.id === item.id ? palette.accentSoft : palette.surface }]}
                 >
@@ -185,6 +191,7 @@ export function ReaderView() {
           <TextInput
             testID="reader-search"
             nativeID="reader-search"
+            accessibilityLabel="Find in book"
             value={searchText}
             onChangeText={setSearchText}
             onSubmitEditing={() => void search()}
@@ -192,14 +199,36 @@ export function ReaderView() {
             placeholderTextColor={palette.inkTertiary}
             style={[styles.input, { borderColor: palette.controlBorder, color: palette.ink, backgroundColor: palette.surface }]}
           />
-          <Pressable testID="reader-pager-prev" onPress={() => gotoPage(page - 1)} style={styles.button}>
+          <Pressable
+            testID="reader-pager-prev"
+            accessibilityRole="button"
+            accessibilityLabel="Previous page"
+            accessibilityState={{ disabled: page <= 1 }}
+            disabled={page <= 1}
+            onPress={() => gotoPage(page - 1)}
+            style={styles.button}
+          >
             <Text style={[styles.buttonText, { color: palette.accent }]}>Prev</Text>
           </Pressable>
-          <Text testID="page-number" style={[styles.count, { color: palette.inkSecondary }]}>{page}</Text>
-          <Pressable testID="reader-pager-next" onPress={() => gotoPage(page + 1)} style={styles.button}>
+          <Text testID="page-number" accessibilityLabel={`Page ${page}`} style={[styles.count, { color: palette.inkSecondary }]}>{page}</Text>
+          <Pressable
+            testID="reader-pager-next"
+            accessibilityRole="button"
+            accessibilityLabel="Next page"
+            accessibilityState={{ disabled: meta ? page >= meta.page_count : false }}
+            disabled={meta ? page >= meta.page_count : false}
+            onPress={() => gotoPage(page + 1)}
+            style={styles.button}
+          >
             <Text style={[styles.buttonText, { color: palette.accent }]}>Next</Text>
           </Pressable>
-          <Pressable testID="reader-zoom" onPress={() => setZoom(zoom === 1 ? 1.5 : 1)} style={styles.button}>
+          <Pressable
+            testID="reader-zoom"
+            accessibilityRole="button"
+            accessibilityLabel={zoom === 1 ? "Zoom in" : "Zoom to 100%"}
+            onPress={() => setZoom(zoom === 1 ? 1.5 : 1)}
+            style={styles.button}
+          >
             <Text style={[styles.buttonText, { color: palette.accent }]}>{zoom === 1 ? "Zoom" : "100%"}</Text>
           </Pressable>
         </View>
@@ -209,14 +238,29 @@ export function ReaderView() {
             keyExtractor={(item, index) => `${item.page}-${index}`}
             style={styles.hits}
             renderItem={({ item }) => (
-              <Pressable testID={`search-${item.page}`} onPress={() => locateHit(item.page)} style={styles.hitRow}>
+              <Pressable
+                testID={`search-${item.page}`}
+                accessibilityRole="button"
+                accessibilityLabel={`Open search result on page ${item.page}`}
+                onPress={() => locateHit(item.page)}
+                style={styles.hitRow}
+              >
                 <Text style={[styles.body, { color: palette.ink }]} numberOfLines={2}>{item.snippet}</Text>
                 <Text style={[styles.meta, { color: palette.inkSecondary }]}>{`p ${item.page}`}</Text>
               </Pressable>
             )}
           />
         )}
-        {error && <Text testID="reader-error" style={[styles.body, { color: palette.refused }]}>{error}</Text>}
+        {error && (
+          <Text
+            testID="reader-error"
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+            style={[styles.body, { color: palette.refused }]}
+          >
+            {error}
+          </Text>
+        )}
 
         <FlatList
           horizontal
@@ -226,6 +270,9 @@ export function ReaderView() {
           renderItem={({ item }) => (
             <Pressable
               testID={`tab-${item.toLowerCase()}`}
+              accessibilityRole="button"
+              accessibilityLabel={item}
+              accessibilityState={{ selected: tab === item }}
               onPress={() => item === "Deck" ? void openDeck() : setTab(item)}
               style={[styles.chip, { borderColor: palette.controlBorder, backgroundColor: tab === item ? palette.accentSoft : palette.surface }]}
             >

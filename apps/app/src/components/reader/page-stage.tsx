@@ -27,9 +27,16 @@ export function PageStage({ page, book, map, ringId, theme, onPin, onLine }: Pro
       onLayout={(event) => setSize(event.nativeEvent.layout)}
       style={styles.stage}
     >
-      <Image source={{ uri }} style={[styles.image, { aspectRatio: ratio }]} resizeMode="contain" />
+      <Image
+        source={{ uri }}
+        accessibilityLabel={`Scan of page ${page}`}
+        style={[styles.image, { aspectRatio: ratio }]}
+        resizeMode="contain"
+      />
       <Pressable
         testID="pin-layer"
+        accessibilityRole="button"
+        accessibilityLabel={`Pin a spot on page ${page}`}
         style={StyleSheet.absoluteFill}
         onPress={(event) => {
           const x = event.nativeEvent.locationX / size.width;
@@ -41,7 +48,9 @@ export function PageStage({ page, book, map, ringId, theme, onPin, onLine }: Pro
           <Pressable
             key={line.id}
             testID={`line-${line.id}`}
+            accessibilityRole="button"
             accessibilityLabel={line.text}
+            accessibilityState={{ selected: line.id === ringId }}
             onPress={() => onLine(line)}
             style={[
               styles.line,
